@@ -1,0 +1,1125 @@
+<!doctype html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>LizPadel — Dashboard Manajemen Padel</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@300;400;500;600;700;800;900&family=DM+Sans:wght@300;400;500;600;700&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css" />
+  <style>
+    :root{--sidebar-bg:#0c1222;--sidebar-hover:#162033;--sidebar-active:#1a2d4a;--bg:#f0f4f8;--card:#ffffff;--card-border:rgba(0,0,0,0.06);--fg:#1a202c;--fg-secondary:#64748b;--fg-muted:#94a3b8;--accent:#10b981;--accent-light:#d1fae5;--accent-dark:#059669;--accent-glow:rgba(16,185,129,0.25);--danger:#ef4444;--danger-light:#fee2e2;--warning:#f59e0b;--warning-light:#fef3c7;--info:#06b6d4;--info-light:#cffafe;--purple:#8b5cf6;--purple-light:#ede9fe;--border:#e2e8f0;--shadow-sm:0 1px 3px rgba(0,0,0,0.04);--shadow-md:0 4px 16px rgba(0,0,0,0.06);--shadow-lg:0 8px 32px rgba(0,0,0,0.08);--shadow-xl:0 16px 48px rgba(0,0,0,0.12);--radius:14px;--radius-sm:8px;--radius-lg:20px;--sidebar-w:256px;--sidebar-collapsed:72px;--header-h:64px;--tr:0.3s cubic-bezier(0.4,0,0.2,1)}
+    *,*::before,*::after{box-sizing:border-box;margin:0;padding:0}
+    html{scroll-behavior:smooth}
+    body{font-family:"DM Sans",sans-serif;background:var(--bg);color:var(--fg);overflow-x:hidden;min-height:100vh}
+    h1,h2,h3,h4,h5{font-family:"Outfit",sans-serif}
+    body::before{content:"";position:fixed;inset:0;background:radial-gradient(ellipse 600px 400px at 8% 15%,rgba(16,185,129,0.07),transparent),radial-gradient(ellipse 500px 500px at 85% 80%,rgba(6,182,212,0.05),transparent),radial-gradient(ellipse 400px 300px at 50% 5%,rgba(139,92,246,0.04),transparent);pointer-events:none;z-index:0}
+    .sidebar{position:fixed;top:0;left:0;width:var(--sidebar-w);height:100vh;background:var(--sidebar-bg);z-index:100;display:flex;flex-direction:column;transition:width var(--tr);overflow:hidden;border-right:1px solid rgba(255,255,255,0.05)}
+    .sidebar.collapsed{width:var(--sidebar-collapsed)}
+    .sidebar.collapsed .nav-label,.sidebar.collapsed .logo-text,.sidebar.collapsed .sidebar-footer-text{opacity:0;width:0;overflow:hidden;white-space:nowrap}
+    .logo-area{display:flex;align-items:center;gap:12px;padding:18px 20px;border-bottom:1px solid rgba(255,255,255,0.06);min-height:var(--header-h)}
+    .logo-icon{width:36px;height:36px;background:linear-gradient(135deg,var(--accent),#06b6d4);border-radius:10px;display:flex;align-items:center;justify-content:center;font-size:16px;color:#fff;flex-shrink:0;box-shadow:0 4px 14px rgba(16,185,129,0.3)}
+    .logo-text{font-family:"Outfit",sans-serif;font-weight:800;font-size:17px;color:#fff;white-space:nowrap;transition:opacity var(--tr)}
+    .logo-text span{color:var(--accent)}
+    .sidebar-nav{flex:1;padding:14px 8px;display:flex;flex-direction:column;gap:2px;overflow-y:auto}
+    .nav-section-label{font-size:10px;text-transform:uppercase;letter-spacing:1.5px;color:rgba(255,255,255,0.22);padding:14px 12px 6px;white-space:nowrap;transition:opacity var(--tr)}
+    .nav-item{display:flex;align-items:center;gap:12px;padding:10px 13px;border-radius:10px;cursor:pointer;transition:all var(--tr);color:rgba(255,255,255,0.45);text-decoration:none;position:relative;white-space:nowrap}
+    .nav-item:hover{background:var(--sidebar-hover);color:rgba(255,255,255,0.85)}
+    .nav-item.active{background:var(--sidebar-active);color:#fff}
+    .nav-item.active::before{content:"";position:absolute;left:0;top:50%;transform:translateY(-50%);width:3px;height:22px;background:var(--accent);border-radius:0 4px 4px 0}
+    .nav-item i{width:20px;text-align:center;font-size:14px;flex-shrink:0}
+    .nav-label{font-size:13px;font-weight:500;transition:opacity var(--tr)}
+    .sidebar-footer{padding:14px;border-top:1px solid rgba(255,255,255,0.06);display:flex;align-items:center;gap:10px}
+    .sidebar-avatar{width:32px;height:32px;border-radius:8px;background:linear-gradient(135deg,#f59e0b,#ef4444);display:flex;align-items:center;justify-content:center;color:#fff;font-weight:700;font-size:12px;flex-shrink:0}
+    .sidebar-footer-text{white-space:nowrap;transition:opacity var(--tr)}
+    .sidebar-footer-text .name{color:#fff;font-size:12.5px;font-weight:600}
+    .sidebar-footer-text .role{color:rgba(255,255,255,0.3);font-size:10.5px}
+    .main{margin-left:var(--sidebar-w);min-height:100vh;position:relative;z-index:1;transition:margin-left var(--tr)}
+    .sidebar.collapsed~.main{margin-left:var(--sidebar-collapsed)}
+    .header{height:var(--header-h);background:rgba(255,255,255,0.72);backdrop-filter:blur(20px);-webkit-backdrop-filter:blur(20px);border-bottom:1px solid var(--border);display:flex;align-items:center;justify-content:space-between;padding:0 28px;position:sticky;top:0;z-index:50}
+    .header-left{display:flex;align-items:center;gap:14px}
+    .toggle-btn{width:34px;height:34px;border:1px solid var(--border);border-radius:var(--radius-sm);background:var(--card);cursor:pointer;display:flex;align-items:center;justify-content:center;color:var(--fg-secondary);transition:all var(--tr);font-size:13px}
+    .toggle-btn:hover{border-color:var(--accent);color:var(--accent)}
+    .header-title h1{font-size:18px;font-weight:700;line-height:1.2}
+    .header-title p{font-size:11.5px;color:var(--fg-muted);margin-top:1px}
+    .header-right{display:flex;align-items:center;gap:10px}
+    .search-box{display:flex;align-items:center;gap:8px;background:var(--bg);border:1px solid var(--border);border-radius:var(--radius-sm);padding:7px 12px;transition:all var(--tr)}
+    .search-box:focus-within{border-color:var(--accent);box-shadow:0 0 0 3px var(--accent-glow)}
+    .search-box i{color:var(--fg-muted);font-size:12px}
+    .search-box input{border:none;outline:none;background:transparent;font-family:"DM Sans",sans-serif;font-size:12.5px;color:var(--fg);width:160px}
+    .search-box input::placeholder{color:var(--fg-muted)}
+    .page-content{padding:24px 28px 48px}
+    .stats-grid{display:grid;grid-template-columns:repeat(4,1fr);gap:18px;margin-bottom:24px}
+    .stat-card{background:var(--card);border:1px solid var(--card-border);border-radius:var(--radius-lg);padding:20px 22px;display:flex;align-items:flex-start;justify-content:space-between;box-shadow:var(--shadow-sm);transition:all var(--tr);position:relative;overflow:hidden;animation:fadeUp .5s ease both}
+    .stat-card:nth-child(1){animation-delay:.05s}
+    .stat-card:nth-child(2){animation-delay:.1s}
+    .stat-card:nth-child(3){animation-delay:.15s}
+    .stat-card:nth-child(4){animation-delay:.2s}
+    .stat-card:hover{transform:translateY(-3px);box-shadow:var(--shadow-lg)}
+    .stat-card::after{content:"";position:absolute;top:-30px;right:-30px;width:100px;height:100px;border-radius:50%;opacity:.06;transition:all var(--tr)}
+    .stat-card:hover::after{transform:scale(1.4);opacity:.1}
+    .stat-card.green::after{background:var(--accent)}
+    .stat-card.cyan::after{background:var(--info)}
+    .stat-card.purple::after{background:var(--purple)}
+    .stat-card.orange::after{background:var(--warning)}
+    .stat-info h3{font-size:11px;color:var(--fg-muted);font-weight:600;text-transform:uppercase;letter-spacing:.5px}
+    .stat-value{font-family:"Outfit",sans-serif;font-size:28px;font-weight:800;margin:5px 0 3px;line-height:1}
+    .stat-card.green .stat-value{color:var(--accent-dark)}
+    .stat-card.cyan .stat-value{color:#0891b2}
+    .stat-card.purple .stat-value{color:#7c3aed}
+    .stat-card.orange .stat-value{color:#d97706}
+    .stat-sub{font-size:11px;color:var(--fg-muted)}
+    .stat-sub .up{color:var(--accent);font-weight:600}
+    .stat-sub .down{color:var(--danger);font-weight:600}
+    .stat-icon{width:44px;height:44px;border-radius:12px;display:flex;align-items:center;justify-content:center;font-size:18px;flex-shrink:0}
+    .stat-card.green .stat-icon{background:var(--accent-light);color:var(--accent-dark)}
+    .stat-card.cyan .stat-icon{background:var(--info-light);color:#0891b2}
+    .stat-card.purple .stat-icon{background:var(--purple-light);color:#7c3aed}
+    .stat-card.orange .stat-icon{background:var(--warning-light);color:#d97706}
+
+    /* Jadwal Hari Ini */
+    .jadwal-section{background:var(--card);border:1px solid var(--card-border);border-radius:var(--radius-lg);box-shadow:var(--shadow-sm);margin-bottom:24px;animation:fadeUp .5s ease .22s both;overflow:hidden}
+    .jadwal-header{display:flex;align-items:center;justify-content:space-between;padding:16px 22px;border-bottom:1px solid var(--border)}
+    .jadwal-header h3{font-size:15px;font-weight:700;display:flex;align-items:center;gap:8px}
+    .jadwal-header h3 i{color:var(--accent);font-size:14px}
+    .jadwal-list{padding:8px 16px;max-height:180px;overflow-y:auto}
+    .jadwal-item{display:flex;align-items:center;gap:14px;padding:10px 8px;border-bottom:1px solid rgba(0,0,0,0.03);transition:background var(--tr)}
+    .jadwal-item:last-child{border-bottom:none}
+    .jadwal-item:hover{background:rgba(16,185,129,0.03);border-radius:8px}
+    .jadwal-time{font-family:"Outfit",sans-serif;font-weight:700;font-size:13px;color:var(--accent-dark);min-width:52px}
+    .jadwal-info{flex:1}
+    .jadwal-info .name{font-weight:600;font-size:13px}
+    .jadwal-info .desc{font-size:11px;color:var(--fg-muted);margin-top:1px}
+    .jadwal-empty{text-align:center;padding:30px;color:var(--fg-muted);font-size:13px}
+    .jadwal-empty i{font-size:28px;margin-bottom:8px;opacity:.3;display:block}
+
+    .tabs-wrapper{background:var(--card);border:1px solid var(--card-border);border-radius:var(--radius-lg);box-shadow:var(--shadow-sm);overflow:hidden;animation:fadeUp .5s ease .28s both}
+    .tabs-header{display:flex;align-items:center;justify-content:space-between;padding:16px 22px;border-bottom:1px solid var(--border);flex-wrap:wrap;gap:10px}
+    .tabs-left{display:flex;align-items:center;gap:3px;flex-wrap:wrap}
+    .tab-btn{padding:7px 14px;border-radius:8px;border:none;background:transparent;font-family:"DM Sans",sans-serif;font-size:12px;font-weight:500;color:var(--fg-secondary);cursor:pointer;transition:all var(--tr);display:flex;align-items:center;gap:5px}
+    .tab-btn:hover{background:var(--bg);color:var(--fg)}
+    .tab-btn.active{background:var(--accent);color:#fff;box-shadow:0 2px 10px var(--accent-glow)}
+    .tab-btn i{font-size:10px}
+    .tabs-right{display:flex;align-items:center;gap:8px}
+    .btn{padding:7px 16px;border-radius:8px;border:none;font-family:"DM Sans",sans-serif;font-size:12.5px;font-weight:600;cursor:pointer;transition:all var(--tr);display:inline-flex;align-items:center;gap:6px;white-space:nowrap}
+    .btn-primary{background:var(--accent);color:#fff}
+    .btn-primary:hover{background:var(--accent-dark);box-shadow:0 2px 12px var(--accent-glow)}
+    .btn-ghost{background:transparent;border:1px solid var(--border);color:var(--fg-secondary)}
+    .btn-ghost:hover{border-color:var(--accent);color:var(--accent)}
+    .btn-danger{background:var(--danger-light);color:var(--danger);border:1px solid transparent}
+    .btn-danger:hover{background:var(--danger);color:#fff}
+    .btn-warning{background:var(--warning-light);color:#b45309;border:1px solid transparent}
+    .btn-warning:hover{background:var(--warning);color:#fff}
+    .btn-sm{padding:5px 10px;font-size:11.5px;border-radius:6px}
+    .btn-icon{width:30px;height:30px;padding:0;justify-content:center;border-radius:7px;font-size:12px}
+    .tab-panel{display:none}
+    .tab-panel.active{display:block}
+    .table-container{overflow-x:auto}
+    table{width:100%;border-collapse:collapse}
+    thead th{padding:12px 16px;text-align:left;font-size:10.5px;font-weight:600;text-transform:uppercase;letter-spacing:.6px;color:var(--fg-muted);background:var(--bg);border-bottom:1px solid var(--border);white-space:nowrap}
+    tbody td{padding:11px 16px;font-size:13px;color:var(--fg);border-bottom:1px solid var(--border);white-space:nowrap}
+    tbody tr{transition:background var(--tr)}
+    tbody tr:hover{background:rgba(16,185,129,0.03)}
+    tbody tr:last-child td{border-bottom:none}
+    .td-customer{display:flex;align-items:center;gap:10px}
+    .td-avatar{width:30px;height:30px;border-radius:7px;display:flex;align-items:center;justify-content:center;font-size:11px;font-weight:700;color:#fff;flex-shrink:0}
+    .td-name{font-weight:600}
+    .badge{display:inline-flex;align-items:center;gap:4px;padding:3px 9px;border-radius:6px;font-size:11px;font-weight:600}
+    .badge.green{background:var(--accent-light);color:var(--accent-dark)}
+    .badge.red{background:var(--danger-light);color:var(--danger)}
+    .badge.orange{background:var(--warning-light);color:#b45309}
+    .badge.cyan{background:var(--info-light);color:#0891b2}
+    .badge.purple{background:var(--purple-light);color:#7c3aed}
+    .badge.gray{background:#f1f5f9;color:#64748b}
+    .badge i{font-size:7px}
+    .tipe-badge{display:inline-flex;align-items:center;gap:5px;padding:4px 10px;border-radius:6px;font-size:11.5px;font-weight:600;background:var(--bg);color:var(--fg-secondary)}
+    .tipe-badge i{font-size:10px}
+    .price-text{font-family:"Outfit",sans-serif;font-weight:700;font-size:13.5px}
+    .denda-text{font-family:"Outfit",sans-serif;font-weight:700;font-size:13px;color:var(--danger)}
+    .shift-badge{display:inline-flex;align-items:center;gap:5px;padding:4px 10px;border-radius:6px;font-size:11.5px;font-weight:600}
+    .shift-badge i{font-size:10px}
+    .shift-pagi{background:#fef9c3;color:#a16207}
+    .shift-siang{background:#fed7aa;color:#c2410c}
+    .shift-malam{background:#c7d2fe;color:#4338ca}
+    .action-cell{display:flex;gap:4px}
+    .status-select{padding:4px 8px;border:1px solid var(--border);border-radius:6px;font-size:11.5px;font-family:"DM Sans",sans-serif;outline:none;cursor:pointer;background:var(--bg);transition:all var(--tr)}
+    .status-select:focus{border-color:var(--accent);box-shadow:0 0 0 2px var(--accent-glow)}
+    .empty-state{text-align:center;padding:50px 20px;color:var(--fg-muted)}
+    .empty-state i{font-size:36px;margin-bottom:10px;opacity:.3}
+    .empty-state p{font-size:13px}
+    .table-footer{display:flex;align-items:center;justify-content:space-between;padding:12px 22px;border-top:1px solid var(--border);font-size:11.5px;color:var(--fg-muted)}
+    .table-footer-info span{font-weight:600;color:var(--fg)}
+
+    /* Riwayat Timeline */
+    .riwayat-timeline{padding:20px 22px;max-height:500px;overflow-y:auto}
+    .timeline-item{display:flex;gap:14px;padding-bottom:18px;position:relative}
+    .timeline-item:not(:last-child)::after{content:"";position:absolute;left:15px;top:32px;bottom:0;width:2px;background:var(--border)}
+    .timeline-dot{width:32px;height:32px;border-radius:8px;display:flex;align-items:center;justify-content:center;font-size:12px;flex-shrink:0;position:relative;z-index:1}
+    .timeline-dot.booking{background:var(--accent-light);color:var(--accent-dark)}
+    .timeline-dot.lapangan{background:var(--info-light);color:#0891b2}
+    .timeline-dot.pelanggan{background:var(--purple-light);color:#7c3aed}
+    .timeline-dot.pegawai{background:var(--warning-light);color:#b45309}
+    .timeline-dot.pembayaran{background:#fef3c7;color:#d97706}
+    .timeline-dot.hapus{background:var(--danger-light);color:var(--danger)}
+    .timeline-content{flex:1;padding-top:4px}
+    .timeline-content .action{font-weight:600;font-size:13px}
+    .timeline-content .detail{font-size:12px;color:var(--fg-muted);margin-top:2px}
+    .timeline-content .meta{font-size:10.5px;color:var(--fg-muted);margin-top:4px;display:flex;gap:12px}
+    .timeline-content .meta span{display:flex;align-items:center;gap:4px}
+
+    .modal-overlay{position:fixed;inset:0;background:rgba(0,0,0,0.45);backdrop-filter:blur(6px);z-index:200;display:flex;align-items:center;justify-content:center;opacity:0;pointer-events:none;transition:opacity .25s ease}
+    .modal-overlay.show{opacity:1;pointer-events:all}
+    .modal{background:var(--card);border-radius:var(--radius-lg);box-shadow:var(--shadow-xl);width:90%;max-width:500px;max-height:90vh;overflow-y:auto;transform:translateY(20px) scale(0.97);transition:transform .3s ease}
+    .modal-overlay.show .modal{transform:translateY(0) scale(1)}
+    .modal-header{display:flex;align-items:center;justify-content:space-between;padding:20px 24px;border-bottom:1px solid var(--border)}
+    .modal-header h2{font-size:17px;font-weight:700}
+    .modal-close{width:32px;height:32px;border:1px solid var(--border);border-radius:8px;background:var(--card);cursor:pointer;display:flex;align-items:center;justify-content:center;color:var(--fg-muted);transition:all var(--tr);font-size:13px}
+    .modal-close:hover{border-color:var(--danger);color:var(--danger);background:var(--danger-light)}
+    .modal-body{padding:24px}
+    .form-grid{display:grid;grid-template-columns:1fr 1fr;gap:16px}
+    .form-group{margin-bottom:0}
+    .form-group.full{grid-column:1/-1}
+    .form-group label{display:block;font-size:11.5px;font-weight:600;color:var(--fg-secondary);margin-bottom:6px;text-transform:uppercase;letter-spacing:.4px}
+    .form-group input,.form-group select{width:100%;padding:10px 14px;border:1px solid var(--border);border-radius:var(--radius-sm);font-family:"DM Sans",sans-serif;font-size:13.5px;color:var(--fg);background:var(--bg);transition:all var(--tr);outline:none;appearance:none;-webkit-appearance:none}
+    .form-group select{background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='12' viewBox='0 0 24 24' fill='none' stroke='%2394a3b8' stroke-width='2.5' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpolyline points='6 9 12 15 18 9'%3E%3C/polyline%3E%3C/svg%3E");background-repeat:no-repeat;background-position:right 12px center;padding-right:34px;cursor:pointer}
+    .form-group input:focus,.form-group select:focus{border-color:var(--accent);box-shadow:0 0 0 3px var(--accent-glow);background:var(--card)}
+    .form-group input::placeholder{color:var(--fg-muted)}
+    .form-group select option{background:var(--card);color:var(--fg)}
+    .form-hint{font-size:11px;color:var(--fg-muted);margin-top:4px}
+    .form-hint strong{color:var(--accent-dark)}
+    .form-checkbox{display:flex;align-items:center;gap:8px;margin-top:4px}
+    .form-checkbox input[type="checkbox"]{width:18px;height:18px;accent-color:var(--accent)}
+    .form-checkbox label{font-size:13px;color:var(--fg);text-transform:none;letter-spacing:0;margin-bottom:0}
+    .modal-footer{display:flex;justify-content:flex-end;gap:8px;padding:16px 24px;border-top:1px solid var(--border)}
+    .confirm-icon{width:52px;height:52px;border-radius:50%;background:var(--danger-light);display:flex;align-items:center;justify-content:center;margin:0 auto 16px;font-size:22px;color:var(--danger)}
+    .confirm-text{text-align:center;font-size:14px;color:var(--fg-secondary);line-height:1.6;margin-bottom:4px}
+    .confirm-text strong{color:var(--fg);font-weight:700}
+    .toast-container{position:fixed;bottom:20px;right:20px;z-index:9999;display:flex;flex-direction:column;gap:8px}
+    .toast{background:var(--sidebar-bg);color:#fff;padding:11px 18px;border-radius:10px;font-size:12.5px;display:flex;align-items:center;gap:9px;box-shadow:var(--shadow-xl);animation:toastIn .4s ease;min-width:240px}
+    .toast.success{border-left:3px solid var(--accent)}
+    .toast.error{border-left:3px solid var(--danger)}
+    .toast i{font-size:14px}
+    @keyframes fadeUp{from{opacity:0;transform:translateY(14px)}to{opacity:1;transform:translateY(0)}}
+    @keyframes toastIn{from{opacity:0;transform:translateX(40px)}to{opacity:1;transform:translateX(0)}}
+    @keyframes pulse-dot{0%,100%{transform:scale(1)}50%{transform:scale(1.3)}}
+    @keyframes spin{to{transform:rotate(360deg)}}
+    @media(max-width:1024px){.stats-grid{grid-template-columns:repeat(2,1fr)}}
+    @media(max-width:768px){.sidebar{transform:translateX(-100%);width:var(--sidebar-w)!important}.sidebar.mobile-open{transform:translateX(0)}.main{margin-left:0!important}.header{padding:0 14px}.page-content{padding:16px 14px 40px}.stats-grid{grid-template-columns:1fr 1fr}.search-box{display:none}.tabs-header{padding:12px 14px}thead th,tbody td{padding:10px 12px}.form-grid{grid-template-columns:1fr}.modal{max-width:95%}#loginScreen{flex-direction:column-reverse}#loginScreen>div:first-child{flex:none;padding:32px 24px;min-height:auto}#loginScreen>div:first-child>div:last-child{display:none}#loginScreen>div:last-child{flex:none;padding:32px 24px}}
+    @media(max-width:480px){.stats-grid{grid-template-columns:1fr}}
+    .sidebar-overlay{display:none;position:fixed;inset:0;background:rgba(0,0,0,0.4);z-index:99;backdrop-filter:blur(4px)}
+    .sidebar-overlay.show{display:block}
+    ::-webkit-scrollbar{width:5px;height:5px}
+    ::-webkit-scrollbar-track{background:transparent}
+    ::-webkit-scrollbar-thumb{background:#cbd5e1;border-radius:10px}
+    ::-webkit-scrollbar-thumb:hover{background:#94a3b8}
+
+        /* LAPORAN */
+    .laporan-grid{display:grid;grid-template-columns:1fr 1fr;gap:18px;margin-bottom:20px}
+    .laporan-card{background:var(--card);border:1px solid var(--card-border);border-radius:var(--radius);padding:20px;box-shadow:var(--shadow-sm)}
+    .laporan-card h4{font-size:13px;font-weight:700;margin-bottom:14px;display:flex;align-items:center;gap:8px;color:var(--fg)}
+    .laporan-card h4 i{color:var(--accent);font-size:13px}
+    .laporan-big{font-family:"Outfit",sans-serif;font-size:26px;font-weight:800;color:var(--accent-dark);margin:4px 0}
+    .laporan-sub{font-size:12px;color:var(--fg-muted)}
+    .laporan-list{list-style:none}
+    .laporan-list li{display:flex;align-items:center;justify-content:space-between;padding:8px 0;border-bottom:1px solid rgba(0,0,0,0.04);font-size:13px}
+    .laporan-list li:last-child{border-bottom:none}
+    .laporan-list .label{color:var(--fg-secondary);display:flex;align-items:center;gap:8px}
+    .laporan-list .value{font-weight:700;font-family:"Outfit",sans-serif}
+    .laporan-bar{height:6px;background:var(--bg);border-radius:3px;margin-top:4px;overflow:hidden}
+    .laporan-bar-fill{height:100%;border-radius:3px;transition:width .5s ease}
+    .laporan-filter{display:flex;align-items:center;gap:10px;margin-bottom:20px;flex-wrap:wrap}
+    .laporan-filter label{font-size:12px;font-weight:600;color:var(--fg-secondary);text-transform:uppercase;letter-spacing:.5px}
+    .laporan-filter input,.laporan-filter select{padding:8px 14px;border:1px solid var(--border);border-radius:var(--radius-sm);font-family:"DM Sans",sans-serif;font-size:13px;outline:none;background:var(--card);transition:all var(--tr)}
+    .laporan-filter input:focus,.laporan-filter select:focus{border-color:var(--accent);box-shadow:0 0 0 3px var(--accent-glow)}
+    .btn-print{background:var(--fg);color:#fff}
+    .btn-print:hover{background:#0f172a}
+    @media(max-width:768px){.laporan-grid{grid-template-columns:1fr}}
+    @media print{
+      .sidebar,.header,.tabs-header,.action-cell,.search-box,.btn,.toggle-btn,.modal-overlay,.toast-container,.jadwal-section{display:none!important}
+      .main{margin-left:0!important}
+      .page-content{padding:10px!important}
+      .laporan-card{break-inside:avoid;box-shadow:none;border:1px solid #ddd}
+      .stat-card{break-inside:avoid}
+    }
+
+        /* DARK MODE */
+    body.dark{--bg:#0f172a;--card:#1e293b;--card-border:rgba(255,255,255,0.06);--fg:#f1f5f9;--fg-secondary:#94a3b8;--fg-muted:#64748b;--border:rgba(255,255,255,0.08);--sidebar-bg:#070c18;--sidebar-hover:#111827;--sidebar-active:#1a2744}
+    body.dark::before{display:none}
+    body.dark .header{background:rgba(15,23,42,0.85);border-bottom-color:rgba(255,255,255,0.06)}
+    body.dark .search-box{background:rgba(255,255,255,0.05);border-color:rgba(255,255,255,0.08)}
+    body.dark .search-box input{color:#f1f5f9}
+    body.dark .toggle-btn{background:rgba(255,255,255,0.05);border-color:rgba(255,255,255,0.08);color:#94a3b8}
+    body.dark .stat-card{background:#1e293b;border-color:rgba(255,255,255,0.06)}
+    body.dark .tabs-wrapper{background:#1e293b;border-color:rgba(255,255,255,0.06)}
+    body.dark .tabs-header{border-bottom-color:rgba(255,255,255,0.06)}
+    body.dark .tab-btn{color:#94a3b8}
+    body.dark .tab-btn:hover{background:rgba(255,255,255,0.05);color:#f1f5f9}
+    body.dark table thead th{background:#0f172a;color:#64748b;border-bottom-color:rgba(255,255,255,0.06)}
+    body.dark table tbody td{border-bottom-color:rgba(255,255,255,0.04);color:#e2e8f0}
+    body.dark table tbody tr:hover{background:rgba(16,185,129,0.05)}
+    body.dark .form-group input,body.dark .form-group select{background:#0f172a;border-color:rgba(255,255,255,0.08);color:#f1f5f9}
+    body.dark .form-group input:focus,body.dark .form-group select:focus{background:#1e293b}
+    body.dark .modal{background:#1e293b}
+    body.dark .modal-header{border-bottom-color:rgba(255,255,255,0.06)}
+    body.dark .modal-header h2{color:#f1f5f9}
+    body.dark .modal-close{background:rgba(255,255,255,0.05);border-color:rgba(255,255,255,0.08);color:#94a3b8}
+    body.dark .modal-footer{border-top-color:rgba(255,255,255,0.06)}
+    body.dark .status-select{background:#0f172a;border-color:rgba(255,255,255,0.08);color:#f1f5f9}
+    body.dark .laporan-card{background:#1e293b;border-color:rgba(255,255,255,0.06)}
+    body.dark .laporan-card h4{color:#f1f5f9}
+    body.dark .laporan-sub{color:#64748b}
+    body.dark .laporan-list li{border-bottom-color:rgba(255,255,255,0.04);color:#e2e8f0}
+    body.dark .laporan-list .label{color:#94a3b8}
+    body.dark .laporan-filter input,body.dark .laporan-filter select{background:#0f172a;border-color:rgba(255,255,255,0.08);color:#f1f5f9}
+    body.dark .jadwal-section{background:#1e293b;border-color:rgba(255,255,255,0.06)}
+    body.dark .jadwal-header{border-bottom-color:rgba(255,255,255,0.06)}
+    body.dark .jadwal-header h3{color:#f1f5f9}
+    body.dark .jadwal-item{border-bottom-color:rgba(255,255,255,0.03)}
+    body.dark .jadwal-info .desc{color:#64748b}
+    body.dark .timeline-content .detail{color:#64748b}
+    body.dark .timeline-content .meta{color:#64748b}
+    body.dark .table-footer{border-top-color:rgba(255,255,255,0.06);color:#64748b}
+    body.dark .tipe-badge{background:rgba(255,255,255,0.05);color:#94a3b8}
+    body.dark .badge.gray{background:rgba(255,255,255,0.08);color:#94a3b8}
+    body.dark .empty-state{color:#64748b}
+    body.dark .btn-ghost{border-color:rgba(255,255,255,0.1);color:#94a3b8}
+    body.dark .btn-ghost:hover{border-color:#10b981;color:#10b981}
+    body.dark .confirm-text{color:#94a3b8}
+    .dark-toggle{position:relative;width:44px;height:24px;border-radius:12px;background:#e2e8f0;border:none;cursor:pointer;transition:all .3s;flex-shrink:0}
+    .dark-toggle::after{content:"";position:absolute;top:3px;left:3px;width:18px;height:18px;border-radius:50%;background:#fff;transition:all .3s;box-shadow:0 1px 3px rgba(0,0,0,0.2)}
+    body.dark .dark-toggle{background:#10b981}
+    body.dark .dark-toggle::after{left:23px}
+    @media(max-width:768px){body.dark .laporan-grid{grid-template-columns:1fr}}
+
+    @media(prefers-reduced-motion:reduce){*,*::before,*::after{animation-duration:.01ms!important;transition-duration:.01ms!important}}
+  </style>
+</head>
+<body>
+  <!-- LOGIN SCREEN -->
+    <div id="loginScreen" style="position:fixed;inset:0;display:flex;z-index:99999">
+    <!-- KIRI: Branding -->
+    <div style="flex:1.1;background:linear-gradient(135deg,#0a0f1a 0%,#0f1d2e 40%,#0c2a3a 100%);display:flex;flex-direction:column;justify-content:center;align-items:center;padding:48px;position:relative;overflow:hidden">
+      <!-- Pattern dekoratif -->
+      <div style="position:absolute;inset:0;opacity:0.04;background-image:radial-gradient(circle at 20% 50%,#10b981 1px,transparent 1px),radial-gradient(circle at 80% 20%,#06b6d4 1px,transparent 1px),radial-gradient(circle at 60% 80%,#8b5cf6 1px,transparent 1px);background-size:60px 60px,80px 80px,50px 50px"></div>
+      <div style="position:absolute;top:-80px;right:-80px;width:300px;height:300px;background:radial-gradient(circle,rgba(16,185,129,0.15),transparent 70%);border-radius:50%"></div>
+      <div style="position:absolute;bottom:-60px;left:-60px;width:250px;height:250px;background:radial-gradient(circle,rgba(6,182,212,0.1),transparent 70%);border-radius:50%"></div>
+
+      <div style="position:relative;z-index:1;text-align:center">
+        <div style="width:72px;height:72px;background:linear-gradient(135deg,#10b981,#06b6d4);border-radius:18px;display:flex;align-items:center;justify-content:center;margin:0 auto 24px;font-size:32px;color:#fff;box-shadow:0 12px 40px rgba(16,185,129,0.35);transform:rotate(-5deg)"><i class="fas fa-table-tennis-paddle-ball"></i></div>
+        <h1 style="font-family:'Outfit',sans-serif;font-size:38px;font-weight:900;color:#fff;margin-bottom:8px;letter-spacing:-0.5px">Liz<span style="color:#10b981">Padel</span></h1>
+        <p style="font-size:15px;color:rgba(255,255,255,0.45);margin-bottom:48px;max-width:300px;line-height:1.6">Sistem Manajemen Padel Terpadu — Booking, Pembayaran, Denda & Analitik</p>
+
+        <div style="display:flex;flex-direction:column;gap:16px;text-align:left;max-width:280px">
+          <div style="display:flex;align-items:center;gap:14px">
+            <div style="width:40px;height:40px;border-radius:10px;background:rgba(16,185,129,0.12);display:flex;align-items:center;justify-content:center;color:#10b981;font-size:15px;flex-shrink:0"><i class="fas fa-chart-line"></i></div>
+            <div><div style="font-size:13px;font-weight:700;color:#fff">Dashboard Analitik</div><div style="font-size:11px;color:rgba(255,255,255,0.35)">Real-time stats & laporan</div></div>
+          </div>
+          <div style="display:flex;align-items:center;gap:14px">
+            <div style="width:40px;height:40px;border-radius:10px;background:rgba(6,182,212,0.12);display:flex;align-items:center;justify-content:center;color:#06b6d4;font-size:15px;flex-shrink:0"><i class="fas fa-shield-halved"></i></div>
+            <div><div style="font-size:13px;font-weight:700;color:#fff">JWT Authentication</div><div style="font-size:11px;color:rgba(255,255,255,0.35)">Login aman dengan token</div></div>
+          </div>
+          <div style="display:flex;align-items:center;gap:14px">
+            <div style="width:40px;height:40px;border-radius:10px;background:rgba(139,92,246,0.12);display:flex;align-items:center;justify-content:center;color:#8b5cf6;font-size:15px;flex-shrink:0"><i class="fas fa-gavel"></i></div>
+            <div><div style="font-size:13px;font-weight:700;color:#fff">Sistem Denda Otomatis</div><div style="font-size:11px;color:rgba(255,255,255,0.35)">No-show & batal tercatat</div></div>
+          </div>
+        </div>
+      </div>
+
+      <div style="position:absolute;bottom:24px;font-size:11px;color:rgba(255,255,255,0.2)">© 2026 LizPadel — Big Data Final Project</div>
+    </div>
+
+    <!-- KANAN: Form Login -->
+    <div style="flex:0.9;background:#fff;display:flex;align-items:center;justify-content:center;padding:48px">
+      <div style="width:100%;max-width:360px">
+        <h2 style="font-family:'Outfit',sans-serif;font-size:26px;font-weight:800;margin-bottom:6px;color:#0f172a">Selamat Datang</h2>
+        <p style="font-size:14px;color:#94a3b8;margin-bottom:36px">Masuk ke dashboard manajemen</p>
+
+        <div style="margin-bottom:20px">
+          <label style="display:block;font-size:12px;font-weight:700;color:#475569;margin-bottom:8px;text-transform:uppercase;letter-spacing:0.8px">Username</label>
+          <div style="position:relative">
+            <i class="fas fa-user" style="position:absolute;left:14px;top:50%;transform:translateY(-50%);color:#cbd5e1;font-size:13px"></i>
+            <input id="loginUser" type="text" placeholder="Masukkan username" style="width:100%;padding:12px 14px 12px 42px;border:2px solid #e2e8f0;border-radius:12px;font-size:14px;outline:none;transition:all .2s;font-family:'DM Sans',sans-serif;background:#f8fafc" onfocus="this.style.borderColor='#10b981';this.style.boxShadow='0 0 0 4px rgba(16,185,129,0.1)';this.style.background='#fff'" onblur="this.style.borderColor='#e2e8f0';this.style.boxShadow='none';this.style.background='#f8fafc'" />
+          </div>
+        </div>
+
+        <div style="margin-bottom:24px">
+          <label style="display:block;font-size:12px;font-weight:700;color:#475569;margin-bottom:8px;text-transform:uppercase;letter-spacing:0.8px">Password</label>
+          <div style="position:relative">
+            <i class="fas fa-lock" style="position:absolute;left:14px;top:50%;transform:translateY(-50%);color:#cbd5e1;font-size:13px"></i>
+            <input id="loginPass" type="password" placeholder="Masukkan password" style="width:100%;padding:12px 42px 12px 42px;border:2px solid #e2e8f0;border-radius:12px;font-size:14px;outline:none;transition:all .2s;font-family:'DM Sans',sans-serif;background:#f8fafc" onfocus="this.style.borderColor='#10b981';this.style.boxShadow='0 0 0 4px rgba(16,185,129,0.1)';this.style.background='#fff'" onblur="this.style.borderColor='#e2e8f0';this.style.boxShadow='none';this.style.background='#f8fafc'" onkeypress="if(event.key==='Enter')login()" />
+            <button onclick="togglePassVis()" id="togglePassBtn" style="position:absolute;right:14px;top:50%;transform:translateY(-50%);background:none;border:none;color:#94a3b8;cursor:pointer;font-size:13px;padding:4px" type="button"><i class="fas fa-eye" id="passEyeIcon"></i></button>
+          </div>
+        </div>
+
+        <button onclick="login()" id="loginBtn" style="width:100%;padding:13px;background:linear-gradient(135deg,#10b981,#059669);color:#fff;border:none;border-radius:12px;font-weight:700;font-size:15px;cursor:pointer;transition:all .25s;box-shadow:0 4px 16px rgba(16,185,129,0.3);font-family:'DM Sans',sans-serif;letter-spacing:0.3px" onmouseover="this.style.transform='translateY(-2px)';this.style.boxShadow='0 8px 24px rgba(16,185,129,0.35)'" onmouseout="this.style.transform='translateY(0)';this.style.boxShadow='0 4px 16px rgba(16,185,129,0.3)'">
+          <i class="fas fa-right-to-bracket" style="margin-right:8px"></i> Masuk
+        </button>
+
+        <p id="loginError" style="color:#ef4444;font-size:13px;margin-top:16px;display:none;text-align:center;background:#fef2f2;padding:10px 14px;border-radius:10px;border:1px solid #fecaca"><i class="fas fa-circle-exclamation" style="margin-right:6px"></i><span id="loginErrorMsg">Username atau password salah</span></p>
+
+        <div style="margin-top:28px;text-align:center">
+          <div style="display:flex;align-items:center;gap:12px;margin-bottom:12px">
+            <div style="flex:1;height:1px;background:#e2e8f0"></div>
+            <span style="font-size:11px;color:#cbd5e1;text-transform:uppercase;letter-spacing:1px">Info</span>
+            <div style="flex:1;height:1px;background:#e2e8f0"></div>
+          </div>
+          <p style="font-size:12px;color:#94a3b8">Username: <strong style="color:#334155">admin</strong> &bull; Password: <strong style="color:#334155">admin123</strong></p>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div class="sidebar-overlay" id="sidebarOverlay"></div>
+  <aside class="sidebar" id="sidebar">
+    <div class="logo-area"><div class="logo-icon"><i class="fas fa-table-tennis-paddle-ball"></i></div><div class="logo-text">Liz<span>Padel</span></div></div>
+    <nav class="sidebar-nav">
+      <div class="nav-section-label">Menu Utama</div>
+      <a class="nav-item active" data-tab="booking" href="#"><i class="fas fa-calendar-check"></i><span class="nav-label">Booking</span></a>
+      <a class="nav-item" data-tab="lapangan" href="#"><i class="fas fa-map-location-dot"></i><span class="nav-label">Lapangan</span></a>
+      <a class="nav-item" data-tab="pelanggan" href="#"><i class="fas fa-users"></i><span class="nav-label">Pelanggan</span></a>
+      <a class="nav-item" data-tab="pembayaran" href="#"><i class="fas fa-credit-card"></i><span class="nav-label">Pembayaran</span></a>
+      <div class="nav-section-label">Manajemen</div>
+      <a class="nav-item" data-tab="pegawai" href="#"><i class="fas fa-user-tie"></i><span class="nav-label">Pegawai</span></a>
+            <a class="nav-item" data-tab="riwayat" href="#"><i class="fas fa-clock-rotate-left"></i><span class="nav-label">Riwayat</span></a>
+      <a class="nav-item" data-tab="laporan" href="#"><i class="fas fa-chart-pie"></i><span class="nav-label">Laporan</span></a>
+    </nav>
+        <div class="sidebar-footer">
+      <div class="sidebar-avatar" id="sidebarAvatar">AD</div>
+      <div class="sidebar-footer-text"><div class="name" id="sidebarName">Admin</div><div class="role">Super Admin</div></div>
+    </div>
+  </aside>
+
+  <div class="main">
+    <header class="header">
+      <div class="header-left">
+        <button class="toggle-btn" id="toggleSidebar"><i class="fas fa-bars"></i></button>
+        <div class="header-title"><h1 id="pageTitle">Dashboard</h1><p id="headerDate"></p></div>
+      </div>
+      <div class="header-right">
+        <div class="search-box"><i class="fas fa-search"></i><input type="text" placeholder="Cari data..." id="globalSearch" /></div>
+                    <button class="toggle-btn" style="position:relative"><i class="fas fa-bell"></i><span style="position:absolute;top:4px;right:4px;width:7px;height:7px;background:var(--danger);border-radius:50%;animation:pulse-dot 2s infinite"></span></button>
+                        <button class="dark-toggle" id="darkToggle" title="Dark Mode" onclick="toggleDark()"></button>
+            <button class="btn btn-danger btn-sm" onclick="logout()"><i class="fas fa-right-from-bracket"></i> Logout</button>
+      </div>
+    </header>
+
+    <main class="page-content">
+
+            <!-- WELCOME BANNER -->
+      <div style="background:linear-gradient(135deg,#0f172a 0%,#1e3a5f 50%,#0c2a3a 100%);border-radius:var(--radius-lg);padding:28px 32px;margin-bottom:24px;display:flex;align-items:center;justify-content:space-between;position:relative;overflow:hidden;animation:fadeUp .4s ease both">
+        <div style="position:absolute;top:-40px;right:-20px;width:200px;height:200px;background:radial-gradient(circle,rgba(16,185,129,0.2),transparent 70%);border-radius:50%"></div>
+        <div style="position:absolute;bottom:-50px;left:30%;width:150px;height:150px;background:radial-gradient(circle,rgba(6,182,212,0.12),transparent 70%);border-radius:50%"></div>
+        <div style="position:relative;z-index:1">
+          <h2 style="font-family:'Outfit',sans-serif;font-size:22px;font-weight:800;color:#fff;margin-bottom:4px">Selamat Datang, <span style="color:#10b981" id="welcomeName">Admin</span> 👋</h2>
+          <p style="font-size:13px;color:rgba(255,255,255,0.5)">Berikut ringkasan aktivitas padel hari ini</p>
+        </div>
+        <div style="position:relative;z-index:1;display:flex;gap:24px">
+          <div style="text-align:center">
+            <div style="font-family:'Outfit',sans-serif;font-size:24px;font-weight:800;color:#10b981" id="w_booking">0</div>
+            <div style="font-size:10px;color:rgba(255,255,255,0.35);text-transform:uppercase;letter-spacing:1px;margin-top:2px">Booking</div>
+          </div>
+          <div style="width:1px;height:36px;background:rgba(255,255,255,0.1)"></div>
+          <div style="text-align:center">
+            <div style="font-family:'Outfit',sans-serif;font-size:24px;font-weight:800;color:#06b6d4" id="w_pelanggan">0</div>
+            <div style="font-size:10px;color:rgba(255,255,255,0.35);text-transform:uppercase;letter-spacing:1px;margin-top:2px">Pelanggan</div>
+          </div>
+          <div style="width:1px;height:36px;background:rgba(255,255,255,0.1)"></div>
+          <div style="text-align:center">
+            <div style="font-family:'Outfit',sans-serif;font-size:24px;font-weight:800;color:#f59e0b" id="w_denda">0</div>
+            <div style="font-size:10px;color:rgba(255,255,255,0.35);text-transform:uppercase;letter-spacing:1px;margin-top:2px">Denda</div>
+          </div>
+        </div>
+      </div>
+
+      <!-- STATS -->
+      <div class="stats-grid">
+        <div class="stat-card green">
+          <div class="stat-info"><h3>Booking Bulan Ini</h3><div class="stat-value" id="statBooking">—</div><div class="stat-sub"><span class="up"><i class="fas fa-arrow-up"></i></span> bulan ini <span id="sub_booking" style="float:right;font-size:10px;color:var(--fg-muted)">—</span></div></div>
+          <div class="stat-icon"><i class="fas fa-calendar-check"></i></div>
+        </div>
+        <div class="stat-card cyan">
+          <div class="stat-info"><h3>Total Pelanggan</h3><div class="stat-value" id="statPelanggan">—</div><div class="stat-sub">terdaftar <span id="sub_pelanggan" style="float:right;font-size:10px;color:var(--fg-muted)">—</span></div></div>
+          <div class="stat-icon"><i class="fas fa-users"></i></div>
+        </div>
+        <div class="stat-card purple">
+          <div class="stat-info"><h3>Pendapatan</h3><div class="stat-value" id="statPendapatan">—</div><div class="stat-sub">dari <span id="statLunas">0</span> lunas <span id="sub_pendapatan" style="float:right;font-size:10px;color:var(--accent-dark);font-weight:600">—</span></div></div>
+          <div class="stat-icon"><i class="fas fa-wallet"></i></div>
+        </div>
+        <div class="stat-card orange">
+          <div class="stat-info"><h3>Total Denda</h3><div class="stat-value" id="statDenda">—</div><div class="stat-sub">dari <span id="statLunas">0</span> lunas <span id="sub_pendapatan" style="float:right;font-size:10px;color:var(--accent-dark);font-weight:600">—</span></div></div>
+          <div class="stat-icon"><i class="fas fa-gavel"></i></div> 
+        </div>
+      </div>
+
+      <!-- JADWAL HARI INI -->
+      <div class="jadwal-section">
+        <div class="jadwal-header">
+          <h3><i class="fas fa-calendar-day"></i> Jadwal Hari Ini</h3>
+          <span style="font-size:12px;color:var(--fg-muted)" id="jadwalCount">0 jadwal</span>
+        </div>
+        <div class="jadwal-list" id="jadwalList"><div class="jadwal-empty"><i class="fas fa-calendar-xmark"></i>Tidak ada jadwal hari ini</div></div>
+      </div>
+
+      <!-- TABS -->
+      <div class="tabs-wrapper">
+        <div class="tabs-header">
+          <div class="tabs-left">
+            <button class="tab-btn active" data-tab="booking"><i class="fas fa-calendar-check"></i> Booking</button>
+            <button class="tab-btn" data-tab="lapangan"><i class="fas fa-map-location-dot"></i> Lapangan</button>
+            <button class="tab-btn" data-tab="pelanggan"><i class="fas fa-users"></i> Pelanggan</button>
+            <button class="tab-btn" data-tab="pembayaran"><i class="fas fa-credit-card"></i> Pembayaran</button>
+            <button class="tab-btn" data-tab="pegawai"><i class="fas fa-user-tie"></i> Pegawai</button>
+            <button class="tab-btn" data-tab="riwayat"><i class="fas fa-clock-rotate-left"></i> Riwayat</button>
+                        <button class="tab-btn" data-tab="laporan"><i class="fas fa-chart-pie"></i> Laporan</button>
+          </div>
+          <div class="tabs-right">
+            <button class="btn btn-ghost btn-sm" id="refreshBtn"><i class="fas fa-rotate"></i> Refresh</button>
+            <button class="btn btn-primary btn-sm" id="addBtn"><i class="fas fa-plus"></i> <span id="addBtnText">Tambah Booking</span></button>
+          </div>
+        </div>
+
+        <!-- BOOKING -->
+        <div class="tab-panel active" id="panel-booking">
+          <div class="table-container">
+            <table><thead><tr><th>Pelanggan</th><th>Tanggal</th><th>Lapangan</th><th>Jam</th><th>Durasi</th><th>Pegawai</th><th>Status</th><th>Action</th></tr></thead>
+            <tbody id="tbody-booking"><tr><td colspan="8"><div class="empty-state"><i class="fas fa-spinner" style="animation:spin 1s linear infinite"></i><p>Memuat data...</p></div></td></tr></tbody></table>
+          </div>
+          <div class="table-footer"><div class="table-footer-info">Menampilkan <span id="count-booking">0</span> booking</div><div>LizPadel v2.0</div></div>
+        </div>
+
+        <!-- LAPANGAN -->
+        <div class="tab-panel" id="panel-lapangan">
+          <div class="table-container">
+            <table><thead><tr><th>Nama</th><th>Tipe</th><th>Harga / Jam</th><th>Status</th><th>Action</th></tr></thead>
+            <tbody id="tbody-lapangan"><tr><td colspan="5"><div class="empty-state"><i class="fas fa-spinner" style="animation:spin 1s linear infinite"></i><p>Memuat data...</p></div></td></tr></tbody></table>
+          </div>
+          <div class="table-footer"><div class="table-footer-info">Menampilkan <span id="count-lapangan">0</span> lapangan</div><div>LizPadel v2.0</div></div>
+        </div>
+
+        <!-- PELANGGAN -->
+        <div class="tab-panel" id="panel-pelanggan">
+          <div class="table-container">
+            <table><thead><tr><th>Nama</th><th>No HP</th><th>Email</th><th>Status</th><th>Action</th></tr></thead>
+            <tbody id="tbody-pelanggan"><tr><td colspan="5"><div class="empty-state"><i class="fas fa-spinner" style="animation:spin 1s linear infinite"></i><p>Memuat data...</p></div></td></tr></tbody></table>
+          </div>
+          <div class="table-footer"><div class="table-footer-info">Menampilkan <span id="count-pelanggan">0</span> pelanggan</div><div>LizPadel v2.0</div></div>
+        </div>
+
+        <!-- PEMBAYARAN -->
+        <div class="tab-panel" id="panel-pembayaran">
+          <div class="table-container">
+            <table><thead><tr><th>Pelanggan</th><th>Total</th><th>Denda</th><th>Metode</th><th>Tanggal</th><th>Status</th><th>Action</th></tr></thead>
+            <tbody id="tbody-pembayaran"><tr><td colspan="7"><div class="empty-state"><i class="fas fa-spinner" style="animation:spin 1s linear infinite"></i><p>Memuat data...</p></div></td></tr></tbody></table>
+          </div>
+          <div class="table-footer"><div class="table-footer-info">Menampilkan <span id="count-pembayaran">0</span> pembayaran</div><div>LizPadel v2.0</div></div>
+        </div>
+
+        <!-- PEGAWAI -->
+        <div class="tab-panel" id="panel-pegawai">
+          <div class="table-container">
+            <table><thead><tr><th>Nama</th><th>Shift</th><th>No HP</th><th>Status</th><th>Action</th></tr></thead>
+            <tbody id="tbody-pegawai"><tr><td colspan="5"><div class="empty-state"><i class="fas fa-spinner" style="animation:spin 1s linear infinite"></i><p>Memuat data...</p></div></td></tr></tbody></table>
+          </div>
+          <div class="table-footer"><div class="table-footer-info">Menampilkan <span id="count-pegawai">0</span> pegawai</div><div>LizPadel v2.0</div></div>
+        </div>
+
+                <!-- RIWAYAT -->
+        <div class="tab-panel" id="panel-riwayat">
+          <div class="riwayat-timeline" id="riwayatTimeline"><div class="empty-state"><i class="fas fa-spinner" style="animation:spin 1s linear infinite"></i><p>Memuat riwayat...</p></div></div>
+        </div>
+
+        <!-- LAPORAN -->
+        <div class="tab-panel" id="panel-laporan">
+          <div style="padding:20px 22px">
+            <div class="laporan-filter">
+              <label><i class="fas fa-filter" style="margin-right:4px"></i> Filter Bulan:</label>
+              <input type="month" id="laporanBulan" />
+              <button class="btn btn-primary btn-sm" onclick="loadLaporan()"><i class="fas fa-search"></i> Tampilkan</button>
+                            <button class="btn btn-print btn-sm" onclick="window.print()"><i class="fas fa-print"></i> Print</button>
+              <button class="btn btn-ghost btn-sm" onclick="exportLaporanCSV()" style="border-color:var(--accent);color:var(--accent)"><i class="fas fa-file-csv"></i> Export CSV</button>
+            </div>
+            <div class="laporan-grid">
+              <div class="laporan-card">
+                <h4><i class="fas fa-wallet"></i> Pendapatan</h4>
+                <div class="laporan-big" id="lr_pendapatan">Rp 0</div>
+                <div class="laporan-sub"><span id="lr_transaksi">0</span> transaksi lunas &bull; Rata-rata <span id="lr_ratarata">Rp 0</span></div>
+              </div>
+              <div class="laporan-card">
+                <h4><i class="fas fa-gavel"></i> Total Denda</h4>
+                <div class="laporan-big" style="color:var(--danger)" id="lr_denda">Rp 0</div>
+                <div class="laporan-sub"><span id="lr_dendacount">0</span> kasus denda</div>
+              </div>
+              <div class="laporan-card">
+                <h4><i class="fas fa-calendar-check"></i> Booking</h4>
+                <div class="laporan-big" id="lr_booking">0</div>
+                <div class="laporan-sub">total booking di periode ini</div>
+                <ul class="laporan-list" id="lr_bookingStatus" style="margin-top:10px"></ul>
+              </div>
+              <div class="laporan-card">
+                <h4><i class="fas fa-users"></i> Pelanggan</h4>
+                <div class="laporan-big" id="lr_pelanggan">0</div>
+                <div class="laporan-sub"><span id="lr_member" style="color:var(--accent-dark);font-weight:600">0</span> member &bull; <span id="lr_nonmember" style="color:var(--warning);font-weight:600">0</span> non-member</div>
+              </div>
+            </div>
+            <div class="laporan-grid">
+              <div class="laporan-card">
+                <h4><i class="fas fa-map-location-dot"></i> Lapangan Terpopuler</h4>
+                <ul class="laporan-list" id="lr_topLapangan"><li><span class="label">Belum ada data</span></li></ul>
+              </div>
+              <div class="laporan-card">
+                <h4><i class="fas fa-credit-card"></i> Pendapatan per Metode</h4>
+                <ul class="laporan-list" id="lr_perMetode"><li><span class="label">Belum ada data</span></li></ul>
+              </div>
+            </div>
+            <div class="laporan-grid">
+              <div class="laporan-card" style="grid-column:1/-1">
+                <h4><i class="fas fa-trophy"></i> Top Pelanggan</h4>
+                <ul class="laporan-list" id="lr_topPelanggan"><li><span class="label">Belum ada data</span></li></ul>
+              </div>
+            </div>
+            <div class="laporan-card" style="margin-top:18px">
+              <h4><i class="fas fa-chart-bar"></i> Booking per Tanggal</h4>
+              <div id="lr_chart" style="padding:10px 0"></div>
+            </div>
+          </div>
+        </div>
+
+            </div>
+    </main>
+
+          <!-- FOOTER -->
+      <footer style="padding:20px 28px;text-align:center;border-top:1px solid var(--border);margin-top:12px">
+        <div style="display:flex;align-items:center;justify-content:center;gap:8px;margin-bottom:6px">
+          <div style="width:24px;height:24px;background:linear-gradient(135deg,#10b981,#06b6d4);border-radius:6px;display:flex;align-items:center;justify-content:center;font-size:10px;color:#fff"><i class="fas fa-table-tennis-paddle-ball"></i></div>
+          <span style="font-family:'Outfit',sans-serif;font-size:13px;font-weight:700;color:var(--fg)">LizPadel</span>
+        </div>
+        <p style="font-size:11px;color:var(--fg-muted)">Final Project Big Data — MongoDB, Node.js, Express.js, JWT</p>
+        <p style="font-size:10px;color:var(--fg-muted);margin-top:2px">© 2026 Dzikrulah — UBSI Semester 4</p>
+      </footer>
+
+  </div>
+
+  <!-- MODAL -->
+  <div class="modal-overlay" id="mainModal">
+    <div class="modal">
+      <div class="modal-header"><h2 id="modalTitle">Modal</h2><button class="modal-close" onclick="closeModal()"><i class="fas fa-xmark"></i></button></div>
+      <div class="modal-body" id="modalBody"></div>
+      <div class="modal-footer" id="modalFooter"></div>
+    </div>
+  </div>
+
+  <!-- CONFIRM -->
+  <div class="modal-overlay" id="confirmModal">
+    <div class="modal" style="max-width:380px">
+      <div class="modal-body" style="padding:30px 24px 24px">
+        <div class="confirm-icon"><i class="fas fa-trash-can"></i></div>
+        <div class="confirm-text"><strong id="confirmTitle">Hapus Data?</strong><br /><span id="confirmMsg">Data yang dihapus tidak bisa dikembalikan.</span></div>
+      </div>
+      <div class="modal-footer" style="justify-content:center;gap:10px">
+        <button class="btn btn-ghost" onclick="closeConfirm()">Batal</button>
+        <button class="btn btn-danger" id="confirmDeleteBtn" style="border:none"><i class="fas fa-trash-can"></i> Ya, Hapus</button>
+      </div>
+    </div>
+  </div>
+
+  <div class="toast-container" id="toastContainer"></div>
+
+  <script>
+    const store={booking:[],lapangan:[],pelanggan:[],pegawai:[],pembayaran:[],riwayat:[]};
+    let currentTab="booking";
+    let pendingDelete={type:null,id:null};
+    let cachedStats=null;
+
+    const avatarColors=["linear-gradient(135deg,#10b981,#06b6d4)","linear-gradient(135deg,#8b5cf6,#ec4899)","linear-gradient(135deg,#f59e0b,#ef4444)","linear-gradient(135deg,#3b82f6,#8b5cf6)","linear-gradient(135deg,#06b6d4,#3b82f6)","linear-gradient(135deg,#ec4899,#f59e0b)","linear-gradient(135deg,#14b8a6,#22d3ee)","linear-gradient(135deg,#a855f7,#6366f1)"];
+    function getColor(n){if(!n)return avatarColors[0];let h=0;for(let i=0;i<n.length;i++)h=n.charCodeAt(i)+((h<<5)-h);return avatarColors[Math.abs(h)%avatarColors.length]}
+    function getInitials(n){if(!n)return"?";return n.split(" ").map(w=>w[0]).join("").substring(0,2).toUpperCase()}
+    function fmtRp(n){return"Rp "+Number(n||0).toLocaleString("id-ID")}
+    function fmtShift(s){const l=(s||"").toLowerCase();if(l.includes("pagi"))return{l:"Pagi",c:"shift-pagi",i:"fa-sun"};if(l.includes("siang"))return{l:"Siang",c:"shift-siang",i:"fa-cloud-sun"};if(l.includes("malam"))return{l:"Malam",c:"shift-malam",i:"fa-moon"};return{l:s||"-",c:"shift-pagi",i:"fa-clock"}}
+    function fmtTipe(t){const l=(t||"").toLowerCase();if(l.includes("indoor"))return{i:"fa-warehouse"};if(l.includes("outdoor"))return{i:"fa-sun"};if(l.includes("premium"))return{i:"fa-star"};return{i:"fa-map-pin"}}
+    function fmtMetode(m){const l=(m||"").toLowerCase();if(l.includes("transfer"))return{i:"fa-building-columns",b:"cyan"};if(l.includes("cash")||l.includes("tunai"))return{i:"fa-money-bill-wave",b:"green"};if(l.includes("qris")||l.includes("qr"))return{i:"fa-qrcode",b:"purple"};if(l.includes("debit"))return{i:"fa-credit-card",b:"orange"};return{i:"fa-receipt",b:"cyan"}}
+    function fmtStatus(s){const l=(s||"").toLowerCase();if(l.includes("tersedia")||l.includes("aktif")||l.includes("lunas")||l.includes("selesai"))return{text:s,cls:"green"};if(l.includes("maintenance")||l.includes("tidak")||l.includes("batal"))return{text:s,cls:"red"};if(l.includes("penuh")||l.includes("belum")||l.includes("no-show")||l.includes("terjadwal"))return{text:s,cls:"orange"};return{text:s||"-",cls:"gray"}}
+
+    function fmtBookingStatus(s){const l=(s||"").toLowerCase();if(l==="terjadwal")return{cls:"cyan",icon:"fa-clock"};if(l==="selesai")return{cls:"green",icon:"fa-check-circle"};if(l==="batal")return{cls:"red",icon:"fa-xmark-circle"};if(l==="no-show")return{cls:"orange",icon:"fa-user-xmark"};return{cls:"gray",icon:"fa-question-circle"}}
+
+    function showToast(msg,type="success"){const c=document.getElementById("toastContainer"),t=document.createElement("div");t.className="toast "+type;t.innerHTML=`<i class="fas ${type==="success"?"fa-check-circle":"fa-exclamation-circle"}"></i> ${msg}`;c.appendChild(t);setTimeout(()=>{t.style.opacity="0";t.style.transform="translateX(40px)";t.style.transition=".3s ease";setTimeout(()=>t.remove(),300)},3000)}
+    function getHeaders(){return{"Content-Type":"application/json",Authorization:localStorage.getItem("token")||""}}
+
+    // ============ RENDER ============
+    function renderBooking(data){
+      const tb=document.getElementById("tbody-booking");
+      document.getElementById("count-booking").textContent=data.length;
+      if(!data.length){tb.innerHTML='<tr><td colspan="8"><div class="empty-state"><i class="fas fa-calendar-xmark"></i><p>Belum ada data booking</p></div></td></tr>';return}
+      tb.innerHTML=data.map(i=>{
+        const st=fmtBookingStatus(i.status);
+        return`<tr>
+          <td><div class="td-customer"><div class="td-avatar" style="background:${getColor(i.pelanggan)}">${getInitials(i.pelanggan)}</div><span class="td-name">${i.pelanggan}</span></div></td>
+          <td>${i.tanggal}</td>
+          <td><span class="tipe-badge"><i class="fas fa-location-dot"></i> ${i.lapangan}</span></td>
+          <td>${i.jam}</td>
+          <td><span class="badge green"><i class="fas fa-circle"></i> ${i.durasi} jam</span></td>
+          <td>${i.pegawai?`<div class="td-customer"><div class="td-avatar" style="background:${getColor(i.pegawai)};width:26px;height:26px;font-size:9px;border-radius:6px">${getInitials(i.pegawai)}</div><span style="font-size:12.5px">${i.pegawai}</span></div>`:'<span style="color:var(--fg-muted)">-</span>'}</td>
+          <td><select class="status-select" onchange="changeBookingStatus('${i._id}',this.value)"><option value="terjadwal" ${i.status==="terjadwal"?"selected":""}>Terjadwal</option><option value="selesai" ${i.status==="selesai"?"selected":""}>Selesai</option><option value="batal" ${i.status==="batal"?"selected":""}>Batal</option><option value="no-show" ${i.status==="no-show"?"selected":""}>No-Show</option></select></td>
+          <td><div class="action-cell">
+            <button class="btn btn-ghost btn-icon btn-sm" title="Edit" onclick="openEditModal('booking','${i._id}')"><i class="fas fa-pen"></i></button>
+            <button class="btn btn-danger btn-icon btn-sm" title="Hapus" onclick="confirmDelete('booking','${i._id}')"><i class="fas fa-trash-can"></i></button>
+          </div></td>
+        </tr>`}).join("")}
+
+    function renderLapangan(data){
+      const tb=document.getElementById("tbody-lapangan");
+      document.getElementById("count-lapangan").textContent=data.length;
+      if(!data.length){tb.innerHTML='<tr><td colspan="5"><div class="empty-state"><i class="fas fa-map"></i><p>Belum ada data</p></div></td></tr>';return}
+      tb.innerHTML=data.map(i=>{const t=fmtTipe(i.tipe);const s=fmtStatus(i.status);return`<tr><td><span class="td-name">${i.nama}</span></td><td><span class="tipe-badge"><i class="fas ${t.i}"></i> ${i.tipe}</span></td><td><span class="price-text">${fmtRp(i.harga)}</span></td><td><span class="badge ${s.cls}"><i class="fas fa-circle"></i> ${s.text}</span></td><td><div class="action-cell"><button class="btn btn-ghost btn-icon btn-sm" title="Edit" onclick="openEditModal('lapangan','${i._id}')"><i class="fas fa-pen"></i></button><button class="btn btn-danger btn-icon btn-sm" title="Hapus" onclick="confirmDelete('lapangan','${i._id}')"><i class="fas fa-trash-can"></i></button></div></td></tr>`}).join("")}
+
+    function renderPelanggan(data){
+      const tb=document.getElementById("tbody-pelanggan");
+      document.getElementById("count-pelanggan").textContent=data.length;
+      if(!data.length){tb.innerHTML='<tr><td colspan="5"><div class="empty-state"><i class="fas fa-user-slash"></i><p>Belum ada data</p></div></td></tr>';return}
+      tb.innerHTML=data.map(i=>`<tr><td><div class="td-customer"><div class="td-avatar" style="background:${getColor(i.nama)}">${getInitials(i.nama)}</div><span class="td-name">${i.nama}</span></div></td><td>${i.no_hp||"-"}</td><td>${i.email||"-"}</td><td>${i.member?'<span class="badge green"><i class="fas fa-circle"></i> Member</span>':'<span class="badge orange"><i class="fas fa-circle"></i> Non-member</span>'}</td><td><div class="action-cell"><button class="btn btn-ghost btn-icon btn-sm" title="Edit" onclick="openEditModal('pelanggan','${i._id}')"><i class="fas fa-pen"></i></button><button class="btn btn-danger btn-icon btn-sm" title="Hapus" onclick="confirmDelete('pelanggan','${i._id}')"><i class="fas fa-trash-can"></i></button></div></td></tr>`).join("")}
+
+    function renderPegawai(data){
+      const tb=document.getElementById("tbody-pegawai");
+      document.getElementById("count-pegawai").textContent=data.length;
+      if(!data.length){tb.innerHTML='<tr><td colspan="5"><div class="empty-state"><i class="fas fa-user-slash"></i><p>Belum ada data</p></div></td></tr>';return}
+      tb.innerHTML=data.map(i=>{const s=fmtShift(i.shift);const st=fmtStatus(i.status);return`<tr><td><div class="td-customer"><div class="td-avatar" style="background:${getColor(i.nama)}">${getInitials(i.nama)}</div><span class="td-name">${i.nama}</span></div></td><td><span class="shift-badge ${s.c}"><i class="fas ${s.i}"></i> ${s.l}</span></td><td>${i.no_hp||"-"}</td><td><span class="badge ${st.cls}"><i class="fas fa-circle"></i> ${st.text}</span></td><td><div class="action-cell"><button class="btn btn-ghost btn-icon btn-sm" title="Edit" onclick="openEditModal('pegawai','${i._id}')"><i class="fas fa-pen"></i></button><button class="btn btn-danger btn-icon btn-sm" title="Hapus" onclick="confirmDelete('pegawai','${i._id}')"><i class="fas fa-trash-can"></i></button></div></td></tr>`}).join("")}
+
+    function renderPembayaran(data){
+      const tb=document.getElementById("tbody-pembayaran");
+      document.getElementById("count-pembayaran").textContent=data.length;
+      if(!data.length){tb.innerHTML='<tr><td colspan="7"><div class="empty-state"><i class="fas fa-receipt"></i><p>Belum ada data</p></div></td></tr>';return}
+      tb.innerHTML=data.map(i=>{const m=fmtMetode(i.metode);const s=fmtStatus(i.status);return`<tr><td><div class="td-customer"><div class="td-avatar" style="background:${getColor(i.pelanggan)}">${getInitials(i.pelanggan)}</div><span class="td-name">${i.pelanggan}</span></div></td><td><span class="price-text">${fmtRp(i.total)}</span></td><td>${i.denda>0?`<span class="denda-text">${fmtRp(i.denda)}</span>`:'<span style="color:var(--fg-muted)">-</span>'}</td><td><span class="badge ${m.b}"><i class="fas ${m.i}"></i> ${i.metode}</span></td><td>${i.tanggal_bayar||"-"}</td><td><span class="badge ${s.cls}"><i class="fas fa-circle"></i> ${s.text}</span></td><td><div class="action-cell"><button class="btn btn-ghost btn-icon btn-sm" title="Edit" onclick="openEditModal('pembayaran','${i._id}')"><i class="fas fa-pen"></i></button><button class="btn btn-danger btn-icon btn-sm" title="Hapus" onclick="confirmDelete('pembayaran','${i._id}')"><i class="fas fa-trash-can"></i></button></div></td></tr>`}).join("")}
+
+    function renderRiwayat(data){
+      const el=document.getElementById("riwayatTimeline");
+      if(!data.length){el.innerHTML='<div class="empty-state"><i class="fas fa-clock-rotate-left"></i><p>Belum ada riwayat aktivitas</p></div>';return}
+      el.innerHTML=data.map(i=>{
+        const isHapus=i.aksi.toLowerCase().includes("hapus");
+        const dotCls=isHapus?"hapus":(i.kategori||"booking");
+        const dotIcon=isHapus?"fa-trash-can":"fa-" + ({booking:"calendar-check",lapangan:"map-location-dot",pelanggan:"users",pegawai:"user-tie",pembayaran:"credit-card"}[i.kategori]||"circle-info");
+        const time=new Date(i.createdAt).toLocaleString("id-ID",{day:"numeric",month:"short",year:"numeric",hour:"2-digit",minute:"2-digit"});
+        return`<div class="timeline-item"><div class="timeline-dot ${dotCls}"><i class="fas ${dotIcon}"></i></div><div class="timeline-content"><div class="action">${i.aksi}</div><div class="detail">${i.detail||""}</div><div class="meta"><span><i class="fas fa-user"></i> ${i.user||"admin"}</span><span><i class="fas fa-clock"></i> ${time}</span></div></div></div>`}).join("")}
+
+    function renderJadwalHariIni(jadwal){
+      const el=document.getElementById("jadwalList");
+      document.getElementById("jadwalCount").textContent=jadwal.length+" jadwal";
+      if(!jadwal.length){el.innerHTML='<div class="jadwal-empty"><i class="fas fa-calendar-xmark"></i>Tidak ada jadwal hari ini</div>';return}
+      el.innerHTML=jadwal.map(j=>`<div class="jadwal-item"><div class="jadwal-time">${j.jam}</div><div class="jadwal-info"><div class="name">${j.pelanggan}</div><div class="desc"><i class="fas fa-location-dot" style="margin-right:3px"></i>${j.lapangan} &bull; ${j.durasi} jam &bull; ${j.pegawai||"-"}</div></div><span class="badge cyan"><i class="fas fa-circle"></i> Terjadwal</span></div>`).join("")}
+
+    // ============ STATS ============
+    async function updateStats(){
+      try{
+        const res=await fetch("/api/stats",{headers:getHeaders()});if(!res.ok)throw new Error();
+        const d=await res.json();cachedStats=d;
+        document.getElementById("statBooking").textContent=d.bookingBulanIni||0;
+        document.getElementById("statPelanggan").textContent=d.totalPelanggan||0;
+        document.getElementById("statPendapatan").textContent=fmtRp(d.totalPendapatan);
+        document.getElementById("statLunas").textContent=d.totalLunas||0;
+        document.getElementById("statDenda").textContent=fmtRp(d.totalDenda);
+        renderJadwalHariIni(d.jadwalHariIni||[]);
+      }catch{
+        document.getElementById("statBooking").textContent=store.booking.length;
+        document.getElementById("statPelanggan").textContent=store.pelanggan.length;
+        const lunas=store.pembayaran.filter(p=>p.status==="lunas");
+        document.getElementById("statPendapatan").textContent=fmtRp(lunas.reduce((s,p)=>s+Number(p.total),0));
+        document.getElementById("statLunas").textContent=lunas.length;
+        document.getElementById("statDenda").textContent=fmtRp(store.pembayaran.reduce((s,p)=>s+Number(p.denda||0),0));
+      }
+    }
+
+    // ============ FETCH ALL ============
+    async function fetchAll(){
+      const endpoints=["booking","lapangan","pelanggan","pegawai","pembayaran","riwayat"];
+      await Promise.all(endpoints.map(async ep=>{try{const res=await fetch(`/api/${ep}`,{headers:getHeaders()});if(res.status===401){logout();return}store[ep]=await res.json()}catch(e){console.error(`Error fetch ${ep}:`,e)}}));
+      renderAll();updateStats();
+    }
+    function renderAll(){renderBooking(store.booking);renderLapangan(store.lapangan);renderPelanggan(store.pelanggan);renderPegawai(store.pegawai);renderPembayaran(store.pembayaran);renderRiwayat(store.riwayat)}
+
+    // ============ CHANGE BOOKING STATUS (DENDA TRIGGER) ============
+    async function changeBookingStatus(id,status){
+      try{
+        const res=await fetch(`/api/booking/${id}/status`,{method:"PUT",headers:getHeaders(),body:JSON.stringify({status})});
+        const data=await res.json();
+        if(!res.ok)throw new Error(data.message||"Gagal");
+        if(status==="no-show"||status==="batal"){
+          const item=store.booking.find(b=>b._id===id);
+          if(item){
+            const lap=store.lapangan.find(l=>l.nama===item.lapangan);
+            const dendaAmount=lap?Math.round(lap.harga*0.5*item.durasi):50000;
+            const alasan=status==="no-show"?"Tidak hadir tanpa konfirmasi":"Pembatalan mendadak";
+            showToast(`Status diubah ke ${status}. Denda: ${fmtRp(dendaAmount)}`,"error");
+            // Auto buat pembayaran denda
+            try{
+              await fetch("/api/pembayaran",{method:"POST",headers:getHeaders(),body:JSON.stringify({pelanggan:item.pelanggan,total:dendaAmount,denda:dendaAmount,alasan_denda:alasan,metode:"cash",status:"belum lunas",tanggal_bayar:new Date().toISOString().split("T")[0]})});
+            }catch(e){}
+          }
+        }else{
+          showToast("Status berhasil diubah");
+        }
+        await fetchAll();
+      }catch(err){showToast(err.message,"error")}
+    }
+
+    // ============ TABS ============
+    const tabBtns=document.querySelectorAll(".tab-btn");
+    const tabPanels=document.querySelectorAll(".tab-panel");
+    const navItems=document.querySelectorAll(".nav-item[data-tab]");
+    const addBtn=document.getElementById("addBtn");
+    const addBtnText=document.getElementById("addBtnText");
+    const pageTitle=document.getElementById("pageTitle");
+    const tabTitles={booking:"Manajemen Booking",lapangan:"Data Lapangan",pelanggan:"Data Pelanggan",pembayaran:"Pembayaran & Denda",pegawai:"Data Pegawai",riwayat:"Riwayat Aktivitas"};
+    const addBtnTexts={booking:"Tambah Booking",lapangan:"Tambah Lapangan",pelanggan:"Tambah Pelanggan",pembayaran:"Tambah Pembayaran",pegawai:"Tambah Pegawai",riwayat:null};
+
+    function switchTab(name){
+      currentTab=name;
+      tabBtns.forEach(b=>b.classList.toggle("active",b.dataset.tab===name));
+      tabPanels.forEach(p=>p.classList.toggle("active",p.id==="panel-"+name));
+      navItems.forEach(n=>n.classList.toggle("active",n.dataset.tab===name));
+      addBtnText.textContent=addBtnTexts[name]||"Tambah";
+      addBtn.style.display=addBtnTexts[name]?"inline-flex":"none";
+      pageTitle.textContent=tabTitles[name]||"Dashboard";
+    }
+    tabBtns.forEach(b=>b.addEventListener("click",e=>{e.preventDefault();switchTab(b.dataset.tab)}));
+    navItems.forEach(n=>n.addEventListener("click",e=>{e.preventDefault();switchTab(n.dataset.tab);if(window.innerWidth<=768){document.getElementById("sidebar").classList.remove("mobile-open");document.getElementById("sidebarOverlay").classList.remove("show")}}));
+
+    // ============ SIDEBAR ============
+    const sidebar=document.getElementById("sidebar"),overlay=document.getElementById("sidebarOverlay");
+    document.getElementById("toggleSidebar").addEventListener("click",()=>{if(window.innerWidth<=768){sidebar.classList.toggle("mobile-open");overlay.classList.toggle("show")}else sidebar.classList.toggle("collapsed")});
+    overlay.addEventListener("click",()=>{sidebar.classList.remove("mobile-open");overlay.classList.remove("show")});
+
+    document.getElementById("refreshBtn").addEventListener("click",()=>{fetchAll();showToast("Data berhasil di-refresh")});
+
+    // ============ SEARCH ============
+    document.getElementById("globalSearch").addEventListener("input",function(){
+      const q=this.value.toLowerCase().trim();
+      if(currentTab==="booking")renderBooking(store.booking.filter(i=>i.pelanggan.toLowerCase().includes(q)||i.lapangan.toLowerCase().includes(q)||i.tanggal.includes(q)||i.jam.includes(q)||(i.pegawai||"").toLowerCase().includes(q)||(i.status||"").toLowerCase().includes(q)));
+      else if(currentTab==="lapangan")renderLapangan(store.lapangan.filter(i=>i.nama.toLowerCase().includes(q)||i.tipe.toLowerCase().includes(q)));
+      else if(currentTab==="pelanggan")renderPelanggan(store.pelanggan.filter(i=>i.nama.toLowerCase().includes(q)||(i.no_hp||"").includes(q)));
+      else if(currentTab==="pembayaran")renderPembayaran(store.pembayaran.filter(i=>i.pelanggan.toLowerCase().includes(q)||(i.metode||"").toLowerCase().includes(q)||(i.status||"").toLowerCase().includes(q)));
+      else if(currentTab==="pegawai")renderPegawai(store.pegawai.filter(i=>i.nama.toLowerCase().includes(q)||(i.shift||"").toLowerCase().includes(q)));
+      else if(currentTab==="riwayat")renderRiwayat(store.riwayat.filter(i=>i.aksi.toLowerCase().includes(q)||(i.detail||"").toLowerCase().includes(q)));
+    });
+
+    // ============ FORMS ============
+    function getFormHTML(type,data=null){
+      const d=data||{};
+      if(type==="booking"){
+        const lo=store.lapangan.map(l=>`<option value="${l.nama}" ${d.lapangan===l.nama?"selected":""}>${l.nama} (${l.tipe}) — ${fmtRp(l.harga)}/jam</option>`).join("");
+        const po=store.pegawai.map(p=>`<option value="${p.nama}" ${d.pegawai===p.nama?"selected":""}>${p.nama} — Shift ${p.shift}</option>`).join("");
+        let jo='<option value="">— Pilih Jam —</option>';for(let h=7;h<=21;h++){const t=String(h).padStart(2,"0")+":00";const lb=h<12?`${t} Pagi`:h<15?`${t} Siang`:`${t} Malam`;jo+=`<option value="${t}" ${d.jam===t?"selected":""}>${lb}</option>`}
+        let do_='<option value="">— Pilih Durasi —</option>';for(let i=1;i<=4;i++)do_+=`<option value="${i}" ${d.durasi==i?"selected":""}>${i} jam</option>`;
+        return`<input type="hidden" id="f_id" value="${d._id||""}"/><div class="form-grid"><div class="form-group full"><label>Nama Pelanggan</label><input type="text" id="f_pelanggan" value="${d.pelanggan||""}" placeholder="Ketik nama pelanggan..." list="listPelanggan"/><datalist id="listPelanggan">${store.pelanggan.map(p=>`<option value="${p.nama}">`).join("")}</datalist></div><div class="form-group"><label>Lapangan</label><select id="f_lapangan"><option value="">— Pilih —</option>${lo}</select><div class="form-hint" id="hintHarga"></div></div><div class="form-group"><label>Tanggal</label><input type="date" id="f_tanggal" value="${d.tanggal||""}" min="${new Date().toISOString().split('T')[0]}"/></div><div class="form-group"><label>Jam Mulai</label><select id="f_jam">${jo}</select></div><div class="form-group"><label>Durasi</label><select id="f_durasi">${do_}</select></div><div class="form-group full"><label>Pegawai</label><select id="f_pegawai"><option value="">— Pilih —</option>${po}</select></div></div>`}
+      if(type==="lapangan")return`<input type="hidden" id="f_id" value="${d._id||""}"/><div class="form-grid"><div class="form-group full"><label>Nama Lapangan</label><input type="text" id="f_nama" value="${d.nama||""}" placeholder="Contoh: Court A"/></div><div class="form-group"><label>Tipe</label><select id="f_tipe"><option value="">— Pilih —</option><option value="indoor" ${d.tipe==="indoor"?"selected":""}>Indoor</option><option value="outdoor" ${d.tipe==="outdoor"?"selected":""}>Outdoor</option><option value="premium" ${d.tipe==="premium"?"selected":""}>Premium</option></select></div><div class="form-group"><label>Harga / Jam</label><input type="number" id="f_harga" value="${d.harga||""}" placeholder="150000" min="0"/></div><div class="form-group full"><label>Status</label><select id="f_status"><option value="tersedia" ${(d.status||"tersedia")==="tersedia"?"selected":""}>Tersedia</option><option value="maintenance" ${d.status==="maintenance"?"selected":""}>Maintenance</option><option value="penuh" ${d.status==="penuh"?"selected":""}>Penuh</option></select></div></div>`;
+      if(type==="pelanggan")return`<input type="hidden" id="f_id" value="${d._id||""}"/><div class="form-grid"><div class="form-group"><label>Nama</label><input type="text" id="f_nama" value="${d.nama||""}" placeholder="Nama lengkap"/></div><div class="form-group"><label>No HP</label><input type="text" id="f_no_hp" value="${d.no_hp||""}" placeholder="08xxxxxxxxxx"/></div><div class="form-group"><label>Email</label><input type="email" id="f_email" value="${d.email||""}" placeholder="email@contoh.com"/></div><div class="form-group" style="display:flex;align-items:flex-end"><div class="form-checkbox"><input type="checkbox" id="f_member" ${d.member?"checked":""}/><label for="f_member">Member</label></div></div></div>`;
+      if(type==="pegawai")return`<input type="hidden" id="f_id" value="${d._id||""}"/><div class="form-grid"><div class="form-group"><label>Nama</label><input type="text" id="f_nama" value="${d.nama||""}" placeholder="Nama lengkap"/></div><div class="form-group"><label>Shift</label><select id="f_shift"><option value="">— Pilih —</option><option value="pagi" ${d.shift==="pagi"?"selected":""}>Pagi</option><option value="siang" ${d.shift==="siang"?"selected":""}>Siang</option><option value="malam" ${d.shift==="malam"?"selected":""}>Malam</option></select></div><div class="form-group"><label>No HP</label><input type="text" id="f_no_hp" value="${d.no_hp||""}" placeholder="08xxxxxxxxxx"/></div><div class="form-group"><label>Status</label><select id="f_status"><option value="aktif" ${(d.status||"aktif")==="aktif"?"selected":""}>Aktif</option><option value="tidak aktif" ${d.status==="tidak aktif"?"selected":""}>Tidak Aktif</option></select></div></div>`;
+      if(type==="pembayaran"){
+        const po=store.pelanggan.map(p=>`<option value="${p.nama}" ${d.pelanggan===p.nama?"selected":""}>${p.nama}</option>`).join("");
+        return`<input type="hidden" id="f_id" value="${d._id||""}"/><div class="form-grid"><div class="form-group full"><label>Pelanggan</label><select id="f_pelanggan"><option value="">— Pilih —</option>${po}</select></div><div class="form-group"><label>Total</label><input type="number" id="f_total" value="${d.total||""}" placeholder="0" min="0"/></div><div class="form-group"><label>Denda</label><input type="number" id="f_denda" value="${d.denda||0}" placeholder="0" min="0"/></div><div class="form-group"><label>Metode</label><select id="f_metode"><option value="">— Pilih —</option><option value="transfer" ${d.metode==="transfer"?"selected":""}>Transfer</option><option value="cash" ${d.metode==="cash"?"selected":""}>Cash</option><option value="qris" ${d.metode==="qris"?"selected":""}>QRIS</option><option value="debit" ${d.metode==="debit"?"selected":""}>Debit</option></select></div><div class="form-group"><label>Tanggal Bayar</label><input type="date" id="f_tanggal_bayar" value="${d.tanggal_bayar||new Date().toISOString().split('T')[0]}"/></div><div class="form-group"><label>Status</label><select id="f_status"><option value="belum lunas" ${(d.status||"belum lunas")==="belum lunas"?"selected":""}>Belum Lunas</option><option value="lunas" ${d.status==="lunas"?"selected":""}>Lunas</option></select></div></div>`}
+      return"";
+    }
+
+    function getFormData(type){
+      if(type==="booking")return{pelanggan:document.getElementById("f_pelanggan").value.trim(),lapangan:document.getElementById("f_lapangan").value,tanggal:document.getElementById("f_tanggal").value,jam:document.getElementById("f_jam").value,durasi:parseInt(document.getElementById("f_durasi").value),pegawai:document.getElementById("f_pegawai").value};
+      if(type==="lapangan")return{nama:document.getElementById("f_nama").value.trim(),tipe:document.getElementById("f_tipe").value,harga:parseInt(document.getElementById("f_harga").value),status:document.getElementById("f_status").value};
+      if(type==="pelanggan")return{nama:document.getElementById("f_nama").value.trim(),no_hp:document.getElementById("f_no_hp").value.trim(),email:document.getElementById("f_email").value.trim(),member:document.getElementById("f_member").checked};
+      if(type==="pegawai")return{nama:document.getElementById("f_nama").value.trim(),shift:document.getElementById("f_shift").value,no_hp:document.getElementById("f_no_hp").value.trim(),status:document.getElementById("f_status").value};
+      if(type==="pembayaran")return{pelanggan:document.getElementById("f_pelanggan").value,total:parseInt(document.getElementById("f_total").value),denda:parseInt(document.getElementById("f_denda").value)||0,metode:document.getElementById("f_metode").value,tanggal_bayar:document.getElementById("f_tanggal_bayar").value,status:document.getElementById("f_status").value};
+      return{};
+    }
+
+    function validateForm(type,data){
+      if(type==="booking"){if(!data.pelanggan)return"Nama pelanggan wajib diisi";if(!data.lapangan)return"Pilih lapangan";if(!data.tanggal)return"Pilih tanggal";if(!data.jam)return"Pilih jam";if(!data.durasi)return"Pilih durasi";return null}
+      if(type==="lapangan"){if(!data.nama)return"Nama lapangan wajib diisi";if(!data.tipe)return"Pilih tipe";if(!data.harga||data.harga<=0)return"Harga harus lebih dari 0";return null}
+      if(type==="pelanggan"){if(!data.nama)return"Nama wajib diisi";if(!data.no_hp)return"No HP wajib diisi";return null}
+      if(type==="pegawai"){if(!data.nama)return"Nama wajib diisi";if(!data.shift)return"Pilih shift";return null}
+      if(type==="pembayaran"){if(!data.pelanggan)return"Pilih pelanggan";if(!data.total||data.total<=0)return"Total harus lebih dari 0";if(!data.metode)return"Pilih metode";return null}
+      return"Tipe tidak valid";
+    }
+
+    // ============ MODAL ============
+    function openAddModal(type){document.getElementById("modalTitle").textContent=`Tambah ${tabTitles[type]||type}`;document.getElementById("modalBody").innerHTML=getFormHTML(type);document.getElementById("modalFooter").innerHTML=`<button class="btn btn-ghost" onclick="closeModal()">Batal</button><button class="btn btn-primary" id="modalSubmitBtn" onclick="submitForm('${type}')"><i class="fas fa-check"></i> Simpan</button>`;document.getElementById("mainModal").classList.add("show");attachBookingListeners()}
+    function openEditModal(type,id){const item=store[type].find(i=>i._id===id);if(!item){showToast("Data tidak ditemukan","error");return}document.getElementById("modalTitle").textContent=`Edit ${tabTitles[type]||type}`;document.getElementById("modalBody").innerHTML=getFormHTML(type,item);document.getElementById("modalFooter").innerHTML=`<button class="btn btn-ghost" onclick="closeModal()">Batal</button><button class="btn btn-primary" id="modalSubmitBtn" onclick="submitForm('${type}')"><i class="fas fa-check"></i> Update</button>`;document.getElementById("mainModal").classList.add("show");attachBookingListeners()}
+    function closeModal(){document.getElementById("mainModal").classList.remove("show")}
+    document.getElementById("mainModal").addEventListener("click",function(e){if(e.target===this)closeModal()});
+
+    function attachBookingListeners(){const l=document.getElementById("f_lapangan"),d=document.getElementById("f_durasi"),h=document.getElementById("hintHarga");if(!l||!d||!h)return;function u(){const lap=store.lapangan.find(x=>x.nama===l.value);if(lap){const dur=parseInt(d.value)||1;h.innerHTML=`<i class="fas fa-tag" style="margin-right:3px"></i> ${fmtRp(lap.harga)} × ${dur} jam = <strong>${fmtRp(lap.harga*dur)}</strong>`}else h.textContent=""}l.addEventListener("change",u);d.addEventListener("change",u);u()}
+
+    async function submitForm(type){
+      const data=getFormData(type);const error=validateForm(type,data);if(error){showToast(error,"error");return}
+      const btn=document.getElementById("modalSubmitBtn");const id=document.getElementById("f_id")?.value;
+      const url=id?`/api/${type}/${id}`:`/api/${type}`;const method=id?"PUT":"POST";
+      btn.disabled=true;btn.innerHTML='<i class="fas fa-spinner" style="animation:spin 1s linear infinite"></i> Menyimpan...';
+      try{const res=await fetch(url,{method,headers:getHeaders(),body:JSON.stringify(data)});const result=await res.json();if(!res.ok)throw new Error(result.message||"Gagal menyimpan");closeModal();await fetchAll();showToast(id?"Data berhasil diupdate":"Data berhasil ditambahkan")}catch(err){showToast(err.message,"error")}finally{btn.disabled=false;btn.innerHTML='<i class="fas fa-check"></i> Simpan'}
+    }
+
+    // ============ DELETE ============
+    function confirmDelete(type,id){pendingDelete={type,id};const item=store[type].find(i=>i._id===id);const name=item?.pelanggan||item?.nama||"ini";document.getElementById("confirmTitle").textContent=`Hapus ${tabTitles[type]}?`;document.getElementById("confirmMsg").textContent=`Data "${name}" akan dihapus permanen.`;document.getElementById("confirmModal").classList.add("show")}
+    function closeConfirm(){pendingDelete={type:null,id:null};document.getElementById("confirmModal").classList.remove("show")}
+    document.getElementById("confirmModal").addEventListener("click",function(e){if(e.target===this)closeConfirm()});
+    document.getElementById("confirmDeleteBtn").addEventListener("click",async()=>{if(!pendingDelete.id)return;const{type,id}=pendingDelete;try{const res=await fetch(`/api/${type}/${id}`,{method:"DELETE",headers:getHeaders()});const result=await res.json();if(!res.ok)throw new Error(result.message||"Gagal menghapus");closeConfirm();await fetchAll();showToast("Data berhasil dihapus")}catch(err){showToast(err.message,"error")}});
+
+        // ============ LAPORAN ============
+    const tabTitlesLaporan={...tabTitles,laporan:"Laporan & Analitik"};
+    Object.assign(tabTitles,tabTitlesLaporan);
+    const addBtnTextsLaporan={...addBtnTexts,laporan:null};
+    Object.assign(addBtnTexts,addBtnTextsLaporan);
+
+    // Set default bulan sekarang
+    document.getElementById("laporanBulan").value = new Date().toISOString().slice(0, 7);
+
+    async function loadLaporan(){
+      const bulan = document.getElementById("laporanBulan").value;
+      const params = bulan ? `?bulan=${bulan}` : "";
+
+      try {
+        // Pendapatan
+        const resPendapatan = await fetch(`/api/laporan/pendapatan${params}`, { headers: getHeaders() });
+        const dp = await resPendapatan.json();
+        document.getElementById("lr_pendapatan").textContent = fmtRp(dp.summary.total_pendapatan);
+        document.getElementById("lr_transaksi").textContent = dp.summary.jumlah_transaksi;
+        document.getElementById("lr_ratarata").textContent = fmtRp(dp.summary.rata_rata);
+
+        // Per metode
+        const metodeEl = document.getElementById("lr_perMetode");
+        if (dp.per_metode.length) {
+          const maxMetode = Math.max(...dp.per_metode.map(m => m.total));
+          const metodeColors = { transfer: "#0891b2", cash: "#059669", qris: "#7c3aed", debit: "#d97706" };
+          metodeEl.innerHTML = dp.per_metode.map(m => `
+            <li>
+              <div style="flex:1">
+                <div class="label">${m._id} <span style="color:var(--fg-muted);font-size:11px">(${m.count}x)</span></div>
+                <div class="laporan-bar"><div class="laporan-bar-fill" style="width:${(m.total/maxMetode*100).toFixed(0)}%;background:${metodeColors[m._id]||"var(--accent)"}"></div></div>
+              </div>
+              <span class="value">${fmtRp(m.total)}</span>
+            </li>
+          `).join("");
+        } else metodeEl.innerHTML = '<li><span class="label">Belum ada data</span></li>';
+
+        // Booking
+        const resBooking = await fetch(`/api/laporan/booking${params}`, { headers: getHeaders() });
+        const db = await resBooking.json();
+        document.getElementById("lr_booking").textContent = db.total;
+
+        const statusEl = document.getElementById("lr_bookingStatus");
+        const statusColors = { "terjadwal": "var(--info)", "selesai": "var(--accent)", "batal": "var(--danger)", "no-show": "var(--warning)" };
+        if (db.per_status.length) {
+          statusEl.innerHTML = db.per_status.map(s => `
+            <li>
+              <span class="label"><span style="width:8px;height:8px;border-radius:50%;background:${statusColors[s._id]||"#999"};display:inline-block"></span> ${s._id}</span>
+              <span class="value">${s.count}</span>
+            </li>
+          `).join("");
+        } else statusEl.innerHTML = '<li><span class="label">Belum ada data</span></li>';
+
+        // Top lapangan
+        const topLapEl = document.getElementById("lr_topLapangan");
+        if (db.top_lapangan.length) {
+          const maxLap = Math.max(...db.top_lapangan.map(l => l.count));
+          const lapColors = ["var(--accent)", "var(--info)", "var(--purple)", "var(--warning)", "#ec4899"];
+          topLapEl.innerHTML = db.top_lapangan.map((l, i) => `
+            <li>
+              <div style="flex:1">
+                <div class="label"><span style="font-weight:700;color:var(--fg);min-width:20px">#${i+1}</span> ${l._id} <span style="color:var(--fg-muted);font-size:11px">(${l.total_durasi} jam)</span></div>
+                <div class="laporan-bar"><div class="laporan-bar-fill" style="width:${(l.count/maxLap*100).toFixed(0)}%;background:${lapColors[i%lapColors.length]}"></div></div>
+              </div>
+              <span class="value">${l.count}x</span>
+            </li>
+          `).join("");
+        } else topLapEl.innerHTML = '<li><span class="label">Belum ada data</span></li>';
+
+        // Chart per tanggal (simple bar chart pakai div)
+        const chartEl = document.getElementById("lr_chart");
+        if (db.per_tanggal.length) {
+          const maxTgl = Math.max(...db.per_tanggal.map(t => t.count));
+          chartEl.innerHTML = `<div style="display:flex;align-items:flex-end;gap:4px;height:120px;padding-top:10px">
+            ${db.per_tanggal.map(t => {
+              const h = Math.max((t.count / maxTgl * 100), 5);
+              const d = new Date(t._id);
+              const label = d.getDate() + "/" + (d.getMonth()+1);
+              return `<div style="flex:1;display:flex;flex-direction:column;align-items:center;gap:4px">
+                <span style="font-size:10px;font-weight:700;color:var(--fg)">${t.count}</span>
+                <div style="width:100%;max-width:40px;height:${h}%;background:linear-gradient(180deg,var(--accent),var(--info));border-radius:4px 4px 0 0;transition:height .5s ease"></div>
+                <span style="font-size:9px;color:var(--fg-muted)">${label}</span>
+              </div>`;
+            }).join("")}
+          </div>`;
+        } else chartEl.innerHTML = '<div class="empty-state" style="padding:20px"><i class="fas fa-chart-bar"></i><p>Belum ada data</p></div>';
+
+        // Pelanggan
+        const resPelanggan = await fetch("/api/laporan/pelanggan", { headers: getHeaders() });
+        const dpl = await resPelanggan.json();
+        document.getElementById("lr_pelanggan").textContent = dpl.total_pelanggan;
+        document.getElementById("lr_member").textContent = dpl.total_member;
+        document.getElementById("lr_nonmember").textContent = dpl.total_non_member;
+
+        const topPelEl = document.getElementById("lr_topPelanggan");
+        if (dpl.top_pelanggan.length) {
+          const maxPel = Math.max(...dpl.top_pelanggan.map(p => p.total_booking));
+          const pelColors = ["var(--accent)", "var(--info)", "var(--purple)", "var(--warning)", "#ec4899", "#f59e0b", "#06b6d4", "#8b5cf6", "#ef4444", "#10b981"];
+          topPelEl.innerHTML = dpl.top_pelanggan.map((p, i) => `
+            <li>
+              <div style="flex:1;display:flex;align-items:center;gap:10px">
+                <div class="td-avatar" style="background:${getColor(p._id)};width:28px;height:28px;font-size:10px">${getInitials(p._id)}</div>
+                <div style="flex:1">
+                  <div class="label" style="font-weight:600;color:var(--fg)">${p._id}</div>
+                  <div class="laporan-bar" style="width:150px"><div class="laporan-bar-fill" style="width:${(p.total_booking/maxPel*100).toFixed(0)}%;background:${pelColors[i%pelColors.length]}"></div></div>
+                </div>
+              </div>
+              <span class="value">${p.total_booking}x booking &bull; ${p.total_durasi} jam</span>
+            </li>
+          `).join("");
+        } else topPelEl.innerHTML = '<li><span class="label">Belum ada data</span></li>';
+
+        // Denda
+        const resDenda = await fetch(`/api/laporan/denda${params}`, { headers: getHeaders() });
+        const dd = await resDenda.json();
+        document.getElementById("lr_denda").textContent = fmtRp(dd.summary.total);
+        document.getElementById("lr_dendacount").textContent = dd.summary.count;
+
+      } catch (err) {
+        showToast("Gagal memuat laporan", "error");
+      }
+    }
+
+    // Auto load laporan saat buka tab
+    const originalSwitchTab = switchTab;
+    switchTab = function(name) {
+      originalSwitchTab(name);
+      if (name === "laporan") loadLaporan();
+    };
+
+        // ============ DARK MODE ============
+    function toggleDark(){
+      document.body.classList.toggle("dark");
+      localStorage.setItem("darkMode", document.body.classList.contains("dark"));
+    }
+    if(localStorage.getItem("darkMode")==="true") document.body.classList.add("dark");
+
+    // ============ TOGGLE PASSWORD VISIBILITY ============
+    function togglePassVis(){
+      const inp=document.getElementById("loginPass");
+      const icon=document.getElementById("passEyeIcon");
+      if(inp.type==="password"){inp.type="text";icon.className="fas fa-eye-slash"}
+      else{inp.type="password";icon.className="fas fa-eye"}
+    }
+
+    // ============ ANIMATED COUNT UP ============
+    function animateValue(el, start, end, duration, prefix="", suffix=""){
+      const range=end-start;
+      const startTime=performance.now();
+      function update(now){
+        const elapsed=now-startTime;
+        const progress=Math.min(elapsed/duration,1);
+        const eased=1-Math.pow(1-progress,3);
+        const current=Math.floor(start+range*eased);
+        el.textContent=prefix+current.toLocaleString("id-ID")+suffix;
+        if(progress<1) requestAnimationFrame(update);
+      }
+      requestAnimationFrame(update);
+    }
+
+    const origUpdateStats=updateStats;
+    updateStats=async function(){
+      await origUpdateStats.call(this);
+      // Animate numbers
+      const bookingEl=document.getElementById("statBooking");
+      const pelEl=document.getElementById("statPelanggan");
+      const pendEl=document.getElementById("statPendapatan");
+      const denEl=document.getElementById("statDenda");
+
+            // Update welcome banner numbers
+      const wb=document.getElementById("w_booking");
+      const wp=document.getElementById("w_pelanggan");
+      const wd=document.getElementById("w_denda");
+      if(wb) wb.textContent=cachedStats?.bookingBulanIni||0;
+      if(wp) wp.textContent=cachedStats?.totalPelanggan||0;
+      if(wd) wd.textContent=(cachedStats?.totalDenda||0)>0?Math.round(cachedStats.totalDenda/1000)+"K":"0";
+      if(bookingEl&&cachedStats){
+        animateValue(bookingEl,0,cachedStats.bookingBulanIni||0,800);
+        animateValue(pelEl,0,cachedStats.totalPelanggan||0,800);
+        const pendVal=cachedStats.totalPendapatan||0;
+        const denVal=cachedStats.totalDenda||0;
+        // For Rp values, animate the number part
+        const pendNum=pendVal; 
+        const denNum=denVal;
+        const pendStart=performance.now();
+        function animPend(now){
+          const p=Math.min((now-pendStart)/800,1);
+          const e=1-Math.pow(1-p,3);
+          pendEl.textContent="Rp "+Math.floor(pendNum*e).toLocaleString("id-ID");
+          if(p<1) requestAnimationFrame(animPend);
+        }
+        requestAnimationFrame(animPend);
+        const denStart=performance.now();
+        function animDen(now){
+          const p=Math.min((now-denStart)/800,1);
+          const e=1-Math.pow(1-p,3);
+          denEl.textContent="Rp "+Math.floor(denNum*e).toLocaleString("id-ID");
+          if(p<1) requestAnimationFrame(animDen);
+        }
+        requestAnimationFrame(animDen);
+      }
+    };
+
+    // ============ EXPORT CSV ============
+    function exportLaporanCSV(){
+      const rows=[
+        {Kategori:"Pendapatan",Nilai:document.getElementById("lr_pendapatan").textContent},
+        {Kategori:"Total Denda",Nilai:document.getElementById("lr_denda").textContent},
+        {Kategori:"Total Booking",Nilai:document.getElementById("lr_booking").textContent},
+        {Kategori:"Total Pelanggan",Nilai:document.getElementById("lr_pelanggan").textContent},
+        {Kategori:"Member",Nilai:document.getElementById("lr_member").textContent},
+        {Kategori:"Non-Member",Nilai:document.getElementById("lr_nonmember").textContent}
+      ];
+      // Tambah detail booking
+      store.booking.forEach(b=>{
+        rows.push({Kategori:"Booking",Nilai:`${b.pelanggan}|${b.lapangan}|${b.tanggal}|${b.jam}|${b.durasi}jam|${b.status}`});
+      });
+      // Tambah detail pembayaran
+      store.pembayaran.forEach(p=>{
+        rows.push({Kategori:"Pembayaran",Nilai:`${p.pelanggan}|${p.total}|${p.denda||0}|${p.metode}|${p.status}`});
+      });
+      const headers=Object.keys(rows[0]);
+      const csv=[headers.join(","),...rows.map(r=>headers.map(h=>`"${r[h]}"`).join(","))].join("\n");
+      const blob=new Blob(["\uFEFF"+csv],{type:"text/csv;charset=utf-8;"});
+      const url=URL.createObjectURL(blob);
+      const a=document.createElement("a");
+      a.href=url;
+      a.download=`Laporan_LizPadel_${new Date().toISOString().split("T")[0]}.csv`;
+      a.click();
+      URL.revokeObjectURL(url);
+      showToast("File CSV berhasil diunduh");
+    }
+     
+    addBtn.addEventListener("click",()=>openAddModal(currentTab));
+
+        // ============ LOGIN ============
+    async function login(){
+      const u=document.getElementById("loginUser").value.trim(),p=document.getElementById("loginPass").value.trim();
+      const errEl=document.getElementById("loginError"),errMsg=document.getElementById("loginErrorMsg"),btn=document.getElementById("loginBtn");
+      if(!u||!p){errEl.style.display="block";errMsg.textContent="Username dan password wajib diisi";return}
+      errEl.style.display="none";btn.disabled=true;btn.innerHTML='<i class="fas fa-spinner" style="animation:spin 1s linear infinite"></i> Memproses...';
+      try{const res=await fetch("/api/login",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({username:u,password:p})});const data=await res.json();
+        if(res.ok&&data.token){
+          localStorage.setItem("token",data.token);
+          document.getElementById("loginScreen").style.display="none";
+          document.getElementById("sidebarName").textContent=data.user?.username||u;
+                  // Update welcome banner
+        document.getElementById("welcomeName").textContent = data.user?.username || "Admin";
+          document.getElementById("sidebarAvatar").textContent=getInitials(data.user?.username||u);
+          document.getElementById("welcomeName").textContent=data.user?.username||u;
+          showToast("Login berhasil, selamat datang!");
+          await fetchAll();
+        }else{errEl.style.display="block";errMsg.textContent=data.message||"Login gagal"}
+      }catch{errEl.style.display="block";errMsg.textContent="Gagal terhubung ke server"}finally{btn.disabled=false;btn.innerHTML='<i class="fas fa-right-to-bracket" style="margin-right:6px"></i> Login'}
+    }
+    function logout(){localStorage.removeItem("token");location.reload()}
+
+    document.getElementById("headerDate").textContent=new Date().toLocaleDateString("id-ID",{weekday:"long",year:"numeric",month:"long",day:"numeric"});
+    document.addEventListener("keydown",e=>{if(e.key==="Escape"){closeModal();closeConfirm()}});
+    document.addEventListener("DOMContentLoaded",async function(){
+      const token=localStorage.getItem("token");
+      if(token){try{const res=await fetch("/api/auth/check",{headers:getHeaders()});if(res.ok){const data=await res.json();document.getElementById("loginScreen").style.display="none";document.getElementById("sidebarName").textContent=data.user?.username||"Admin";document.getElementById("sidebarAvatar").textContent=getInitials(data.user?.username||"Admin");document.getElementById("welcomeName").textContent=data.user?.username||"Admin";await fetchAll()}else{localStorage.removeItem("token")}}catch{localStorage.removeItem("token")}}
+    });
+  </script>
+</body>
+</html>
